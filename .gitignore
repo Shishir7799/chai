@@ -57,3 +57,10 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+.pythonlibs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/artifacts/api-server/shop/.env
+/artifacts/api-server/shop/uploads/
+/artifacts/api-server/shop/*.db
