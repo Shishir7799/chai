@@ -13,15 +13,19 @@ An Expo mobile companion for an existing Indian chai shop management service.
 - Keep the original Supabase database, owner/worker access rules, and India timezone semantics.
 - Never include uploaded `.db` files or credentials in app assets or published source.
 - Live shop server hosting, durable photo storage, and Telegram service verification are separate from the native client. No production deployment has been made.
+- The restored original FastAPI source and its operational instructions are in `artifacts/api-server/shop/`. Its storage and access contracts have only been checked with isolated test data.
+- The managed API workflow now runs FastAPI with `/api` prefix support. Development is read-only and disables Telegram polling so preview cannot change live shop records.
+- Use `CHAI_DATABASE_URL` for the existing Supabase connection when Replit reserves `DATABASE_URL`. Never run the template Drizzle schema push against the shop.
+- Run isolated shop contract checks with `cd artifacts/api-server/shop && python test_contract.py`; these never verify real Supabase, cloud restart persistence, or Telegram delivery.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — managed FastAPI preview (assigned `PORT`, read-only)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Do not run the template Drizzle schema push for this shop.
+- Required shop env: `CHAI_DATABASE_URL` — existing Supabase session-pooler connection; see `artifacts/api-server/shop/README.md` for storage and bot configuration.
 
 ## Stack
 

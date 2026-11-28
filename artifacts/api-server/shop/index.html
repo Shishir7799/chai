@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chai Shop</title>
+<meta name="theme-color" content="#0f3b35">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chai Shop">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#16302c;--mute:#5d746f;--line:#dbe5e1;--brand:#0f3b35;--brand2:#1d5a51;--accent:#f0b429;--accent-ink:#4a3300;
+--good:#1f8f4e;--good-bg:#e3f5ea;--bad:#c8452f;--bad-bg:#fdeeea;--warn-bg:#fff5d9;--soft:#f3f7f5;--shadow:0 1px 2px rgba(15,59,53,.06),0 10px 28px rgba(15,59,53,.07);
+--nav-h:64px;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1513;--card:#132421;--ink:#e7f1ed;--mute:#93aaa4;--line:#243c37;--brand:#0a2b27;--brand2:#2f7d70;--accent:#f0b429;--accent-ink:#2a1d00;
+--good:#43c27a;--good-bg:#12362a;--bad:#ff7a63;--bad-bg:#3a1c17;--warn-bg:#3a2f0e;--soft:#1a2e2a;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+body.has-nav{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bar{background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.bar b{font-size:18px;letter-spacing:.2px}.bar span{display:flex;gap:8px;align-items:center}
+.bar button{background:#ffffff1f;border:0;color:#fff;border-radius:10px;padding:7px 12px;min-height:36px}
+.offbar{display:none;background:#7a3b00;color:#fff;text-align:center;font-size:13px;padding:6px 10px}
+body.is-offline .offbar{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--brand);display:flex;z-index:10}
+.nav button{flex:1;border:0;background:none;color:#ffffffa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:6px 2px;min-height:48px}
+.nav button.on{color:#fff;font-weight:600}.nav button.on .ni{background:#ffffff26}
+.ni{font-size:21px;width:46px;text-align:center;padding:2px 0;border-radius:14px;transition:background .2s}
+main{max-width:760px;margin:0 auto;padding:14px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+h2{margin:0 0 10px;font-size:16px;letter-spacing:.2px}
+.lbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:14px;margin:8px 0}.mini{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r{text-align:right}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:600;background:var(--brand);color:#fff;width:100%;min-height:48px}
+.btn.gold{background:var(--accent);color:var(--accent-ink)}.btn.out{background:var(--bad);color:#fff}
+.btn.undo{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.btn.sm{padding:8px 14px;font-size:14px;width:auto;min-height:38px}
+.btn:disabled{opacity:.5}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--brand) 0%,#14524a 100%);color:#fff;border:0;padding:18px}
+.hero .lbl{color:#ffffffb3}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero-num{font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.chip{display:inline-block;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;background:#ffffff26}
+.chip.up{background:#1f8f4e;color:#fff}.chip.dn{background:#c8452f;color:#fff}
+.story{margin:12px 0 0;font-size:15px;color:#ffffffee}
+.ring{width:92px;height:92px;flex:none}.rg-bg{fill:none;stroke:#ffffff2b;stroke-width:9}.rg-fg{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .8s}
+.rg-t{fill:#fff;font-size:19px;font-weight:700}.rg-s{fill:#ffffffb3;font-size:8px}
+.pace{margin:14px -4px 0}
+.pace svg{display:block;width:100%;height:auto}
+.pc-grid{stroke:#ffffff22;stroke-width:1}.pc-typ{fill:none;stroke:#ffffff88;stroke-width:2;stroke-dasharray:5 5}
+.pc-area{fill:#f0b4292e}.pc-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pc-dot{fill:var(--accent);stroke:#fff;stroke-width:2}.pc-t{fill:#ffffffb3;font-size:11px}
+.legend-row{display:flex;gap:16px;font-size:12px;color:#ffffffb3;margin-top:2px}
+.lg{display:inline-block;width:14px;height:0;border-top:3px solid var(--accent);margin-right:6px;vertical-align:middle}.lg.usual{border-top:2px dashed #ffffff99}
+/* attention */
+.ok-strip{background:var(--good-bg);color:var(--good);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px}
+.neutral-strip{background:var(--soft);color:var(--mute);border-radius:14px;padding:12px 14px;font-size:14px}
+.att{border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.att.bad{background:var(--bad-bg);color:var(--bad)}.att.warn{background:var(--warn-bg);color:var(--ink)}
+.att:last-child{margin-bottom:0}
+/* kpis */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+/* team */
+.wcard{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wcard:last-child{border-bottom:0;padding-bottom:0}.wcard:first-of-type{padding-top:0}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--soft);color:var(--mute);border:3px solid var(--line);flex:none}
+.wcard.ok .av{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.wcard.watch .av{border-color:var(--accent);color:var(--ink);background:var(--warn-bg)}
+.wcard.late .av,.wcard.outside .av{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.wm{flex:1;min-width:0}.wm b{display:block}.wm .mini{display:block}
+.wn{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.wn .mini{display:block;font-weight:400}
+.wph{width:46px;height:46px;border-radius:10px;object-fit:cover;background:var(--line);flex:none;cursor:zoom-in}
+/* feed */
+.feed-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}
+.feed-item:last-child{border-bottom:0}
+.badge{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:600;background:var(--soft);color:var(--mute)}
+.badge.ok{background:var(--good-bg);color:var(--good)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.warn{background:var(--warn-bg);color:var(--ink)}
+/* worker */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{position:relative;text-align:left;border:2px solid var(--brand2);background:var(--card);border-radius:16px;padding:16px 14px;min-height:104px;transition:transform .08s}
+.tile:active:not(:disabled){transform:scale(.97);background:var(--accent);color:var(--accent-ink)}
+.tile:disabled{border-color:var(--line);color:var(--mute);cursor:not-allowed}
+.tile strong{display:block;font-size:20px}.tile .n{position:absolute;right:10px;top:10px;background:var(--brand);color:#fff;border-radius:99px;min-width:30px;text-align:center;padding:2px 8px;font-weight:700}
+.tile:disabled .n{background:var(--line);color:var(--mute)}
+.seg,.seg3{display:grid;border:2px solid var(--brand2);border-radius:14px;overflow:hidden}
+.seg{grid-template-columns:1fr 1fr}.seg3{grid-template-columns:repeat(3,1fr)}
+.seg button,.seg3 button{border:0;background:var(--card);padding:11px;font-weight:600;color:var(--brand2);min-height:44px}
+.seg button.on,.seg3 button.on{background:var(--brand2);color:#fff}
+.sync-badge{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.alert{background:var(--warn-bg);border:1px solid var(--accent);border-radius:14px;padding:12px;margin:8px 0 0;display:grid;gap:6px}
+.alert.warn{background:var(--bad-bg);border-color:var(--bad)}
+/* charts (other tabs) */
+.chart{display:flex;align-items:flex-end;gap:6px;height:160px;overflow-x:auto}
+.col{flex:1;min-width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.col i{display:block;width:100%;background:var(--brand2);border-radius:6px 6px 0 0}.col.peak i{background:var(--accent)}
+.col span{font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}td.r,th.r{text-align:right}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}.dot.on{background:var(--good)}
+.delta{font-size:13px;font-weight:600;margin-left:6px}.delta.up{color:var(--good)}.delta.dn{color:var(--bad)}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{margin:0}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line);cursor:zoom-in;display:block}
+.ph figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.bad-t{color:var(--bad);font-weight:600}
+form{display:grid;gap:10px}label{font-size:14px;color:var(--mute)}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:46px}
+.login{max-width:380px;margin:12vh auto 0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:99;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+.toast.err{background:var(--bad);color:#fff}
+.modal{position:fixed;inset:0;background:#000d;z-index:20;display:grid;place-items:center;padding:12px}
+.sheet{background:var(--card);border-radius:16px;padding:12px;max-width:520px;width:100%;display:grid;gap:10px}
+.sheet video,.sheet img{width:100%;max-height:70vh;border-radius:12px;background:#000;object-fit:cover}
+datalist{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* loading skeleton */
+.sk{border-radius:var(--r);background:linear-gradient(90deg,var(--line) 25%,var(--soft) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s infinite;height:90px}
+.sk.tall{height:230px}.sk.sm{height:64px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="offbar" role="status">You are offline. Showing saved data. Sales are kept on this phone and sync when you are back online.</div>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const inr0 = n => (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n || 0)).toLocaleString('en-IN');
+const kfmt = n => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
+const fmtT = iso => new Date(iso).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'});
+const h12 = h => ((h % 12) || 12) + (h < 12 ? 'a' : 'p');
+const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ' + (m % 60) + ' m ago'; };
+const dl = v => v == null ? '' : `<span class="delta ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v}%</span>`;
+const initials = n => String(n).trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
+const st = {token: localStorage.getItem('t'), role: localStorage.getItem('r'), name: localStorage.getItem('n') || '', pay: 'cash', days: 7, tab: 'home', counts: {}};
+let timer = null, busy = false, loadSeq = 0, deferredInstall = null;
+const blobCache = {};
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+// ---------- saved copies of the last answers (instant screens, works offline) ----------
+const cacheGet = p => { try { const v = JSON.parse(localStorage.getItem('cc:' + p)); return v ? v.d : null; } catch { return null; } };
+const cacheSet = (p, d) => { try { localStorage.setItem('cc:' + p, JSON.stringify({t: Date.now(), d})); } catch {} };
+const cacheClear = () => Object.keys(localStorage).filter(k => k.startsWith('cc:')).forEach(k => localStorage.removeItem(k));
+const cacheOnly = async p => { const c = cacheGet(p); if (c == null) throw new Error('nocache'); return c; };
+function setOffline(b) { document.body.classList.toggle('is-offline', !!b); }
+
+async function api(path, o = {}) {
+  const method = o.method || 'GET';
+  const h = {};
+  if (st.token) h.Authorization = 'Bearer ' + st.token;
+  let body = o.body;
+  if (o.json) { h['Content-Type'] = 'application/json'; body = JSON.stringify(o.json); }
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), method === 'GET' ? 12000 : 60000);
+  let r;
+  try { r = await fetch(path, {method, headers: h, body, signal: ctl.signal}); }
+  catch (e) {
+    clearTimeout(tm);
+    setOffline(true);
+    if (method === 'GET') { const c = cacheGet(path); if (c != null) return c; }
+    throw new Error('No internet connection');
+  }
+  clearTimeout(tm);
+  setOffline(false);
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/login') { logout(true); throw new Error('Please log in again'); }
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Check the details and try again');
+  if (method === 'GET') cacheSet(path, d);
+  return d;
+}
+
+function logout(force) {
+  const n = qLoad().length;
+  if (!force && n && !confirm(n + ' sale(s) have not synced yet and will be lost if you log out. Log out anyway?')) return;
+  ['t', 'r', 'n'].concat(force ? [] : [Q_KEY, 'q_user']).forEach(k => localStorage.removeItem(k));
+  cacheClear();
+  st.token = st.role = null;
+  document.body.classList.remove('has-nav');
+  showLogin();
+}
+
+// ---------- offline sales queue ----------
+const Q_KEY = 'chai_offline_q';
+const qLoad = () => { try { return JSON.parse(localStorage.getItem(Q_KEY) || '[]'); } catch { return []; } };
+const qSave = q => localStorage.setItem(Q_KEY, JSON.stringify(q));
+let syncing = false;
+
+async function syncOffline() {
+  if (syncing || !st.token || !qLoad().length) return;
+  syncing = true;
+  try {
+    const batch = qLoad().slice(0, 100);
+    const r = await api('/sales/batch', {method: 'POST', json: {sales: batch}});
+    const done = new Set(), errs = [];
+    (r.results || []).forEach(x => {
+      if (x.status === 'ok' || x.status === 'duplicate') done.add(x.client_id);
+      else { done.add(x.client_id); errs.push(x.detail || 'rejected'); }
+    });
+    qSave(qLoad().filter(x => !done.has(x.client_id)));
+    if (errs.length) toast(errs.length + ' sale(s) not saved: ' + errs[0], true);
+    syncing = false;
+    if (qLoad().length) setTimeout(syncOffline, 400);
+    if (st.role === 'worker') renderWorker({fresh: true, quiet: true});
+  } catch (e) { /* still offline: keep everything in the queue */ }
+  finally { syncing = false; }
+}
+
+function sellItem(item_id, name, price) {
+  const client_id = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const q = qLoad();
+  localStorage.setItem('q_user', st.name);
+  q.push({item_id, qty: 1, payment_mode: st.pay, client_id, sold_at: new Date().toISOString(), item_name: name, price});
+  qSave(q);
+  toast(name + ' · ' + inr(price));
+  renderWorker({quiet: true});          // instant: tile count goes up straight away
+  syncOffline();                        // in the background
+}
+
+async function undoSale() {
+  const q = qLoad();
+  if (q.length) { const last = q.pop(); qSave(q); toast('Removed ' + (last.item_name || 'last sale')); return renderWorker({quiet: true}); }
+  await api('/sales/undo-last', {method: 'POST'});
+  toast('Last sale removed');
+  return renderWorker({fresh: true});
+}
+
+// ---------- login ----------
+function showLogin() {
+  clearInterval(timer);
+  app.innerHTML = `<div class="login card"><h2 style="font-size:24px">☕ Chai Shop</h2>
+    <p class="sub">Log in to start your shift or see the shop.</p>
+    <form id="lf"><div><label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none" required></div>
+    <div><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Log in</button></form></div>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const d = await api('/login', {method: 'POST', body: new URLSearchParams(
+        {username: document.getElementById('u').value, password: document.getElementById('p').value})});
+      if (qLoad().length && localStorage.getItem('q_user') && localStorage.getItem('q_user') !== d.name) { qSave([]); toast('Unsynced sales from another user were removed', true); }
+      st.token = d.access_token; st.role = d.role; st.name = d.name;
+      localStorage.setItem('t', st.token); localStorage.setItem('r', st.role); localStorage.setItem('n', st.name);
+      start();
+    } catch (x) { toast(x.message, true); }
+  };
+}
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const bar = title => `<div class="bar"><b>${title || '☕ Chai Shop'}</b><span>${deferredInstall ? '<button data-act="install">Install app</button>' : ''}${esc(st.name)}<button data-act="logout">Log out</button></span></div>`;
+const installHint = () => standalone ? '' : (deferredInstall
+  ? `<div class="alert"><b>Install this as an app</b><span class="mini">Opens full screen with its own icon, and works offline.</span><button class="btn gold" data-act="install">Install app</button></div>`
+  : (isIOS ? `<div class="alert"><b>Install this as an app</b><span class="mini">Tap the Share button, then “Add to Home Screen”.</span></div>` : ''));
+
+// ---------- GPS: best of 3 readings ----------
+function getPos() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Location not available. Use a secure (https) link.'));
+    const readings = [];
+    let watchId = null;
+    const best = () => readings.reduce((a, b) => b.acc < a.acc ? b : a);
+    const done = pick => { if (watchId !== null) navigator.geolocation.clearWatch(watchId); resolve(pick); };
+    const fail = () => { if (watchId !== null) navigator.geolocation.clearWatch(watchId); reject(new Error('Allow location access to continue')); };
+    const t = setTimeout(() => readings.length ? done(best()) : fail(), 7000);
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        p => { readings.push({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}); if (readings.length >= 3) { clearTimeout(t); done(best()); } },
+        () => { clearTimeout(t); readings.length ? done(best()) : fail(); },
+        {enableHighAccuracy: true, timeout: 10000, maximumAge: 0});
+    } catch { clearTimeout(t); fail(); }
+  });
+}
+
+// ---------- camera ----------
+function capturePhoto() {
+  return new Promise(async (resolve, reject) => {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+      inp.onchange = () => inp.files[0] ? resolve(inp.files[0]) : reject(new Error('Photo cancelled'));
+      inp.click(); return;
+    }
+    let stream;
+    try { stream = await md.getUserMedia({video: {facingMode: 'environment'}, audio: false}); }
+    catch { return reject(new Error('Allow camera access to continue')); }
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = '<div class="sheet"><video playsinline autoplay muted></video><p class="mini">📍 Reading your location while you take the photo.</p>' +
+      '<div class="grid2"><button class="btn undo" data-c="x">Cancel</button><button class="btn gold" data-c="ok">Take photo</button></div></div>';
+    document.body.appendChild(m);
+    const v = m.querySelector('video');
+    v.srcObject = stream;
+    const done = () => { stream.getTracks().forEach(t => t.stop()); m.remove(); };
+    m.addEventListener('click', ev => {
+      const c = ev.target.dataset.c;
+      if (!c) return;
+      if (c === 'x') { done(); return reject(new Error('Photo cancelled')); }
+      if (!v.videoWidth) return;
+      const cv = document.createElement('canvas'), sc = Math.min(1, 960 / v.videoWidth);
+      cv.width = Math.round(v.videoWidth * sc); cv.height = Math.round(v.videoHeight * sc);
+      const g = cv.getContext('2d');
+      g.drawImage(v, 0, 0, cv.width, cv.height);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, cv.height - 34, cv.width, 34);
+      g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif';
+      g.fillText(new Date().toLocaleString('en-IN') + '  ' + st.name, 10, cv.height - 11);
+      cv.toBlob(b => { done(); resolve(b); }, 'image/jpeg', 0.72);
+    });
+  });
+}
+
+async function submitPhoto(kind) {
+  const posP = getPos(); posP.catch(() => {});
+  const blob = await capturePhoto();
+  let pos = null;
+  try { pos = await posP; } catch {}
+  const fd = new FormData();
+  fd.append('file', blob, 'shot.jpg'); fd.append('kind', kind);
+  if (pos) { fd.append('lat', pos.lat); fd.append('lng', pos.lng); fd.append('accuracy', pos.acc); }
+  return api('/photos', {method: 'POST', body: fd});
+}
+
+async function apiBlobUrl(id) {
+  if (blobCache[id]) return blobCache[id];
+  const r = await fetch('/photos/' + id + '/file', {headers: {Authorization: 'Bearer ' + st.token}});
+  if (!r.ok) throw new Error('Photo not available');
+  return (blobCache[id] = URL.createObjectURL(await r.blob()));
+}
+function showImg(src) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = '<div class="sheet"><img alt="Shop photo"><button class="btn" type="button">Close</button></div>';
+  m.querySelector('img').src = src;
+  m.onclick = () => m.remove();
+  document.body.appendChild(m);
+}
+
+// ---------- small chart helpers ----------
+function bars(items, peak) {
+  const max = Math.max(1, ...items.map(i => i.v));
+  return `<div class="chart">${items.map(i => `<div class="col ${i.k === peak ? 'peak' : ''}"><span>${i.top}</span>
+    <i style="height:${Math.round(i.v / max * 70)}%"></i><span>${i.l}</span></div>`).join('')}</div>`;
+}
+function ring(pct) {
+  const r = 34, C = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct}% of today's target"><circle class="rg-bg" cx="42" cy="42" r="${r}"/>
+    <circle class="rg-fg" cx="42" cy="42" r="${r}" stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 42 42)"/>
+    <text class="rg-t" x="42" y="44" text-anchor="middle">${pct}%</text><text class="rg-s" x="42" y="57" text-anchor="middle">of target</text></svg>`;
+}
+function paceChart(h) {
+  const pts = h.pace || [], nowH = h.now_hour;
+  let lo = nowH, hi = nowH;
+  pts.forEach(p => { if ((p.today || 0) > 0 || (p.typical || 0) > 0) { lo = Math.min(lo, p.hour); hi = Math.max(hi, p.hour); } });
+  if (hi - lo < 3) { lo = Math.max(0, hi - 3); hi = Math.min(23, lo + 4); }
+  const seg = pts.filter(p => p.hour >= lo && p.hour <= hi);
+  const W = 640, H = 170, pl = 10, pr = 10, pt = 12, pb = 24;
+  const mx = Math.max(1, ...seg.map(p => Math.max(p.today || 0, p.typical || 0)));
+  const x = i => pl + i * (W - pl - pr) / Math.max(1, seg.length - 1);
+  const y = v => pt + (1 - v / mx) * (H - pt - pb);
+  const tod = seg.map((p, i) => ({p, i})).filter(o => o.p.today != null);
+  const line = tod.map(o => `${x(o.i)},${y(o.p.today)}`).join(' ');
+  const area = tod.length ? `M${x(0)},${y(0)} L${line.replace(/ /g, ' L')} L${x(tod[tod.length - 1].i)},${y(0)} Z` : '';
+  const last = tod[tod.length - 1];
+  const hasData = pts.some(p => (p.today || 0) > 0 || (p.typical || 0) > 0);
+  const labels = [0, Math.floor((seg.length - 1) / 2), seg.length - 1].filter((v, i, a) => a.indexOf(v) === i)
+    .map(i => `<text class="pc-t" x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === seg.length - 1 ? 'end' : 'middle'}">${h12(seg[i].hour)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales so far today compared with a usual ${esc(h.weekday)}">
+    <line class="pc-grid" x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}"/><line class="pc-grid" x1="${pl}" x2="${W - pr}" y1="${y(mx / 2)}" y2="${y(mx / 2)}"/>
+    <polyline class="pc-typ" points="${seg.map((p, i) => x(i) + ',' + y(p.typical)).join(' ')}"/>
+    ${area ? `<path class="pc-area" d="${area}"/><polyline class="pc-line" points="${line}"/><circle class="pc-dot" cx="${x(last.i)}" cy="${y(last.p.today)}" r="5"/>` : ''}
+    ${labels}${hasData ? '' : `<text class="pc-t" x="${W / 2}" y="${H / 2}" text-anchor="middle">Sales will appear here as they come in</text>`}</svg>`;
+}
+
+// ============ WORKER ============
+function workerHTML({sal, mine, menu, ps}) {
+  const on = sal.on_shift, q = qLoad(), qItem = {};
+  let qAmt = 0;
+  q.forEach(x => { qItem[x.item_id] = (qItem[x.item_id] || 0) + 1; qAmt += x.price || 0; });
+  const soldQty = mine.total_qty + q.length, soldAmt = mine.total_amount + qAmt;
+  const tiles = menu.map(m => `<button class="tile" data-sell="${m.id}" data-name="${esc(m.name)}" data-price="${m.price}" ${on ? '' : 'disabled'}>
+    <span class="n">${(mine.by_item[m.name] || 0) + (qItem[m.id] || 0)}</span><strong>${esc(m.name)}</strong>${inr(m.price)}</button>`).join('');
+  const secure = window.isSecureContext ? '' : '<div class="alert warn">Camera and location need a secure (https) link. Ask the owner for the https address.</div>';
+  const photoCard = !on ? '' : ps.due
+    ? `<div class="alert"><b>Hourly shop photo is due.</b><button class="btn gold" data-act="photo">Take shop photo</button></div>`
+    : `<p class="sub">Last shop photo ${ps.minutes_since} min ago. Next in ${ps.minutes_left} min.</p>
+       <button class="btn undo" style="color:var(--brand2);border-color:var(--brand2)" data-act="photo">Take photo now</button>`;
+  const sync = q.length ? `<div><span class="sync-badge">🔄 ${q.length} sale${q.length > 1 ? 's' : ''} waiting to sync</span></div>` : '';
+  return bar() + `<main>${secure}${sync}${installHint()}
+    <section class="card"><div class="grid2">
+      <div><div class="lbl">Hours today</div><div class="big">${sal.hours}</div></div>
+      <div><div class="lbl">Earned today</div><div class="big">${inr(sal.earned)}</div></div></div>
+      <p class="sub">${on ? 'You are on shift.' : 'Off shift. Clock in takes a photo and checks your location.'}</p>
+      <button class="btn ${on ? 'out' : 'gold'}" data-act="${on ? 'out' : 'in'}">${on ? 'Clock out' : 'Clock in with photo'}</button>
+      ${photoCard}</section>
+    <section class="card"><h2>Sell</h2>
+      <div class="seg"><button data-pay="cash" class="${st.pay === 'cash' ? 'on' : ''}">Cash</button><button data-pay="upi" class="${st.pay === 'upi' ? 'on' : ''}">UPI</button></div>
+      <div class="tiles">${tiles || '<p class="sub">No items yet. Ask the owner to add the menu.</p>'}</div>
+      <p class="sub">Sold today: ${soldQty} items, ${inr(soldAmt)}</p>
+      <button class="btn undo" data-act="undo">Undo last sale</button></section></main>`;
+}
+
+async function workerData(get) {
+  const [sal, mine, menu, ps] = await Promise.all([get('/me/salary/today'), get('/me/sales/today'), get('/menu'), get('/me/photo-status')]);
+  return {sal, mine, menu, ps};
+}
+
+async function renderWorker(opt = {}) {
+  document.body.classList.remove('has-nav');
+  const seq = ++loadSeq;
+  const paint = html => { if (seq === loadSeq && app.dataset.h !== html) { const y = window.scrollY; app.innerHTML = html; app.dataset.h = html; window.scrollTo(0, y); } };
+  let painted = false;
+  if (!opt.fresh) { try { paint(workerHTML(await workerData(cacheOnly))); painted = true; } catch {} }
+  if (!painted && !opt.quiet) app.innerHTML = bar() + '<main><div class="sk"></div><div class="sk tall"></div></main>';
+  try { paint(workerHTML(await workerData(api))); }
+  catch (x) { if (!painted && !opt.quiet) toast(x.message, true); }
+}
+
+// ============ OWNER ============
+function ownerNav() {
+  const tabs = [{id: 'home', icon: '🏠', label: 'Home'}, {id: 'sales', icon: '💰', label: 'Sales'}, {id: 'team', icon: '👥', label: 'Team'},
+    {id: 'analysis', icon: '📊', label: 'Analysis'}, {id: 'settings', icon: '⚙️', label: 'Settings'}];
+  return `<nav class="nav" aria-label="Main">${tabs.map(t => `<button data-tab="${t.id}" class="${st.tab === t.id ? 'on' : ''}"><span class="ni">${t.icon}</span>${t.label}</button>`).join('')}</nav>`;
+}
+
+function homeHTML(h) {
+  const pct = h.daily_target > 0 ? Math.round(h.total_sales / h.daily_target * 100) : 0;
+  const chip = h.ahead == null ? '<span class="chip">Building your usual pace…</span>'
+    : Math.abs(h.ahead) < Math.max(20, .03 * h.typical_now) ? '<span class="chip">On pace</span>'
+    : `<span class="chip ${h.ahead >= 0 ? 'up' : 'dn'}">${h.ahead >= 0 ? '▲' : '▼'} ${inr0(Math.abs(h.ahead))} ${h.ahead >= 0 ? 'ahead of' : 'behind'} a usual ${esc(h.weekday)}</span>`;
+  const att = h.alerts.length ? h.alerts.map(a => a.type === 'missed_photo'
+      ? `<div class="att bad">🔴 <span><b>${esc(a.worker)}</b>: no shop photo for ${a.minutes_ago} min</span></div>`
+      : `<div class="att ${a.status === 'outside' ? 'bad' : 'warn'}">${a.status === 'outside' ? '🔴' : '⚠️'} <span><b>${esc(a.worker)}</b>: photo ${a.status === 'outside' ? 'taken outside the shop' : 'near the shop, please check'}${a.distance_m != null ? ' (' + a.distance_m + ' m)' : ''}</span></div>`).join('')
+    : (h.on_shift.length ? '<div class="ok-strip">✅ All good. Photos on time, nothing flagged.</div>' : '<div class="neutral-strip">Nobody is on shift right now.</div>');
+  const kpi = (l, v, s) => `<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const avg = h.orders ? h.total_sales / h.orders : 0, upiPct = h.total_sales ? Math.round(h.upi_sales / h.total_sales * 100) : 0;
+  const team = h.workers.length ? h.workers.map(w => {
+    const sub = w.status === 'off' ? 'Off shift' : w.status === 'late' ? `Photo overdue (${w.minutes_since_photo} min)` : w.status === 'outside' ? 'Last photo was outside the shop'
+      : w.status === 'watch' ? 'Photo due soon' : `On shift · ${w.hours} h`;
+    return `<div class="wcard ${w.status}"><div class="av">${esc(initials(w.name))}</div>
+      <div class="wm"><b>${esc(w.name)}</b><span class="mini">${sub}</span>${w.last_photo ? `<span class="mini">last photo ${ago(w.last_photo.taken_at)}</span>` : ''}</div>
+      <div class="wn">${inr0(w.sales)}<span class="mini">${w.qty} items</span></div>
+      ${w.last_photo ? `<img class="wph" data-pid="${w.last_photo.id}" alt="Latest photo by ${esc(w.name)}">` : ''}</div>`;
+  }).join('') : '<p class="sub">No workers yet. Add them in Settings.</p>';
+  const feed = h.last5_sales.length ? h.last5_sales.map(s => `<div class="feed-item"><span><b>${esc(s.item)}${s.qty > 1 ? ' ×' + s.qty : ''}</b> <span class="mini">${esc(s.worker)} · ${ago(s.sold_at)}</span></span>
+      <span>${inr(s.amount)} <span class="badge">${esc(s.payment_mode)}</span></span></div>`).join('') : '<p class="sub">No sales yet today.</p>';
+  return `
+    <section class="card hero">
+      <div class="hero-top"><div><div class="lbl">Today's sales</div>
+        <div class="hero-num"><span class="cu" data-k="sales" data-to="${h.total_sales}">${inr0(h.total_sales)}</span></div>${chip}</div>${ring(pct)}</div>
+      <div class="pace">${paceChart(h)}</div>
+      <div class="legend-row"><span><i class="lg"></i>Today</span><span><i class="lg usual"></i>Usual ${esc(h.weekday)}</span></div>
+      <p class="story">${esc(h.headline)}</p>
+    </section>
+    <section class="card"><h2>Needs your attention</h2>${att}</section>
+    <div class="kpis">
+      ${kpi('Profit today (est.)', `<span class="${h.profit_today < 0 ? 'neg' : 'pos'}">${inr0(h.profit_today)}</span>`, `after ${inr0(h.total_expenses)} expenses and ${inr0(h.salary_today)} salaries`)}
+      ${kpi('Cash in drawer', inr0(h.cash_drawer), `cash sales ${inr0(h.cash_sales)} − expenses`)}
+      ${kpi('Items sold', h.total_qty, `${h.orders} orders · avg ${inr0(avg)}`)}
+      ${kpi('UPI share', upiPct + '%', `UPI ${inr0(h.upi_sales)} · cash ${inr0(h.cash_sales)}`)}
+    </div>
+    <section class="card"><h2>Your team</h2>${team}</section>
+    <section class="card"><h2>Live sales</h2>${feed}${h.best_seller ? `<p class="mini" style="margin-top:10px">🏆 Best seller today: <b>${esc(h.best_seller)}</b> · target ${inr0(h.daily_target)}</p>` : ''}</section>`;
+}
+
+const BUILD = {
+  home: async get => homeHTML(await get('/analytics/home')),
+  async sales(get) {
+    const ov = await get('/analytics/overview?days=1'), t = ov.totals;
+    const hourChart = ov.by_hour.length ? bars(ov.by_hour.map(h => ({k: h.hour, v: h.qty, top: h.qty, l: h.label})), ov.by_hour.reduce((a, b) => b.qty > a.qty ? b : a).hour) : '<p class="sub">No sales yet today.</p>';
+    const rows = ov.by_item.map(i => `<tr><td>${esc(i.item)}</td><td class="r">${i.qty}</td><td class="r">${inr(i.amount)}</td></tr>`).join('');
+    return `<section class="card"><div class="grid2"><div><div class="lbl">Total today</div><div class="big">${inr(t.sales)}</div></div>
+      <div><div class="lbl">Items sold</div><div class="big">${t.qty}</div></div></div><p class="sub">Cash ${inr(ov.payments.cash)} · UPI ${inr(ov.payments.upi)}</p></section>
+      <section class="card"><h2>Busy hours today</h2>${hourChart}</section>
+      <section class="card"><h2>Sales by item today</h2>${rows ? `<table><tr><th>Item</th><th class="r">Sold</th><th class="r">Amount</th></tr>${rows}</table>` : '<p class="sub">No sales yet.</p>'}</section>`;
+  },
+  async team(get) {
+    const [comp, photos, sal] = await Promise.all([get('/photos/compliance'), get('/photos?limit=18'), get('/salary/today')]);
+    const checks = comp.map(c => `<tr><td>${esc(c.worker)}<div class="mini">${c.last_photo_at ? 'Last photo ' + fmtT(c.last_photo_at) : 'No photo today'}</div></td>
+      <td class="r">${c.hours}</td><td class="r">${c.verified}/${c.expected}${c.failed ? `<div class="mini bad-t">${c.failed} failed</div>` : ''}</td><td class="r ${c.missed ? 'bad-t' : ''}">${c.missed}</td></tr>`).join('');
+    const workers = sal.workers.map(w => `<tr><td><span class="dot ${w.on_shift ? 'on' : ''}"></span>${esc(w.worker)}</td><td class="r">${w.hours}h</td><td class="r">${inr(w.rate)}/h</td><td class="r">${inr(w.earned)}</td></tr>`).join('');
+    const gal = photos.map(p => { const bad = p.verified === false, ok = p.verified === true;
+      return `<figure class="ph"><img data-pid="${p.id}" alt="Photo by ${esc(p.worker)}"><figcaption><b>${esc(p.worker)}</b> ${fmtT(p.taken_at)}<br>
+      <span class="badge ${ok ? 'ok' : bad ? 'bad' : ''}">${ok ? '✅ At shop' : bad ? (p.distance_m != null ? p.distance_m + 'm away' : 'No location') : '–'}</span>
+      <span class="mini"> ${p.kind === 'clockin' ? 'clock-in' : 'hourly'}</span></figcaption></figure>`; }).join('');
+    return `<section class="card"><h2>Today's hours & pay</h2>${workers ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Earned</th></tr>${workers}</table>
+      <p class="mini" style="margin-top:8px">Total payout: ${inr(sal.total_payout)}</p>` : '<p class="sub">No workers yet.</p>'}</section>
+      <section class="card"><h2>Photo compliance today</h2>${checks ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Verified</th><th class="r">Missed</th></tr>${checks}</table>
+      <p class="mini" style="margin-top:8px">One photo expected at clock-in and every hour.</p>` : '<p class="sub">No workers yet.</p>'}</section>
+      <section class="card"><h2>Latest photos</h2>${gal ? `<div class="thumbs">${gal}</div>` : '<p class="sub">No photos yet.</p>'}</section>`;
+  },
+  async analysis(get) {
+    const ov = await get('/analytics/overview?days=' + st.days), t = ov.totals, ch = ov.change;
+    const kpi = (l, v, x) => `<div><div class="lbl">${l}</div><div class="big" style="font-size:24px">${v}${x || ''}</div></div>`;
+    const hourChart = ov.by_hour.length ? bars(ov.by_hour.map(h => ({k: h.hour, v: h.qty, top: h.qty, l: h.label})), ov.by_hour.reduce((a, b) => b.qty > a.qty ? b : a).hour) : '<p class="sub">No sales in this period.</p>';
+    const daily = ov.days > 1 ? `<section class="card"><h2>Sales per day</h2>${bars(ov.daily.map(d => ({k: d.date, v: d.sales, top: kfmt(d.sales), l: d.date.slice(8)})), ov.best_day && ov.best_day.date)}
+      ${ov.best_day ? `<p class="sub">Best: ${ov.best_day.date} (${inr(ov.best_day.sales)})${ov.worst_day ? `, slowest: ${ov.worst_day.date} (${inr(ov.worst_day.sales)})` : ''}</p>` : ''}</section>` : '';
+    const week = ov.days >= 7 && ov.by_weekday.length > 1 ? `<section class="card"><h2>Average by weekday</h2>${bars(ov.by_weekday.map(w => ({k: w.day, v: w.avg_sales, top: kfmt(w.avg_sales), l: w.day})), ov.by_weekday.reduce((a, b) => b.avg_sales > a.avg_sales ? b : a).day)}</section>` : '';
+    const items = ov.by_item.map(i => `<tr><td>${esc(i.item)}</td><td class="r">${i.qty}</td><td class="r">${inr(i.amount)}</td></tr>`).join('');
+    const team = ov.by_worker.map(w => `<tr><td>${esc(w.worker)}</td><td class="r">${w.hours}</td><td class="r">${inr(w.amount)}</td><td class="r">${w.sales_per_hour == null ? '-' : inr(w.sales_per_hour)}</td></tr>`).join('');
+    const tab = n => `<button data-days="${n}" class="${st.days === n ? 'on' : ''}">${n === 1 ? 'Today' : n + ' days'}</button>`;
+    return `<div class="seg3">${tab(1)}${tab(7)}${tab(30)}</div>
+      <section class="card"><div class="grid2">${kpi('Sales', inr(t.sales), dl(ch.sales))}${kpi('Profit', inr(t.profit), dl(ch.profit))}${kpi('Items sold', t.qty, dl(ch.qty))}${kpi('Expenses + salaries', inr(t.expenses + t.salary))}</div>
+      <p class="sub">Cash ${inr(ov.payments.cash)}, UPI ${inr(ov.payments.upi)}. Salaries ${inr(t.salary)}, expenses ${inr(t.expenses)}.</p></section>
+      <section class="card"><h2>What the numbers say</h2><ul class="tips">${ov.insights.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>
+      ${daily}<section class="card"><h2>Busy hours</h2>${hourChart}</section>${week}
+      <section class="card"><h2>Sales by item</h2>${items ? `<table><tr><th>Item</th><th class="r">Sold</th><th class="r">Amount</th></tr>${items}</table>` : '<p class="sub">Nothing sold yet.</p>'}</section>
+      <section class="card"><h2>Team performance</h2>${team ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Sales</th><th class="r">Per hour</th></tr>${team}</table>` : '<p class="sub">No data yet.</p>'}</section>`;
+  },
+  async settings(get) {
+    const [menu, workers, shopS, targetS, exps] = await Promise.all([get('/menu'), get('/workers'), get('/settings/shop'), get('/settings/target'), get('/expenses?days=30')]);
+    const menuRows = menu.map(m => `<tr><td>${esc(m.name)}</td><td class="r">${inr(m.price)}</td><td class="r"><button class="btn sm" data-toggle-menu="${m.id}" data-active="${m.active}">${m.active ? 'Hide' : 'Show'}</button></td></tr>`).join('');
+    const workerRows = workers.map(w => `<tr><td>${esc(w.name)}<div class="mini">@${esc(w.username)}</div></td><td class="r">${inr(w.hourly_rate)}/h</td><td class="r"><button class="btn sm" data-toggle-worker="${w.id}" data-active="${w.active}">${w.active ? 'Deactivate' : 'Activate'}</button></td></tr>`).join('');
+    const expRows = exps.slice(0, 10).map(e => `<tr><td>${esc(e.category)}<div class="mini">${esc(e.note || '')}</div></td><td class="r">${inr(e.amount)}</td></tr>`).join('');
+    return `${installHint()}
+      <section class="card"><h2>Shop location</h2><p class="sub">${shopS.configured ? `Set. Workers must be within ${shopS.radius_m} m.` : 'Not set. Photos are saved but not checked.'}</p>
+        <form data-form="shop"><input name="radius" type="number" min="20" max="2000" value="${shopS.configured ? shopS.radius_m : 150}" aria-label="Radius in metres" placeholder="Radius (metres)">
+        <button class="btn" type="submit">Set shop to my current location</button></form><p class="mini">Stand inside the shop when you tap this.</p></section>
+      <section class="card"><h2>Daily target</h2><form data-form="target"><input name="amount" type="number" min="100" step="100" value="${targetS.daily_target}" placeholder="Daily sales target (₹)">
+        <button class="btn" type="submit">Save target</button></form></section>
+      <section class="card"><h2>Menu</h2>${menuRows ? `<table><tr><th>Item</th><th class="r">Price</th><th></th></tr>${menuRows}</table>` : '<p class="sub">No items yet.</p>'}
+        <form data-form="menu" style="margin-top:14px"><input name="name" placeholder="Item name" required><input name="price" type="number" min="0.5" step="any" placeholder="Price (₹)" required><button class="btn" type="submit">Add item</button></form></section>
+      <section class="card"><h2>Workers</h2>${workerRows ? `<table><tr><th>Name</th><th class="r">Rate</th><th></th></tr>${workerRows}</table>` : '<p class="sub">No workers yet.</p>'}
+        <form data-form="worker" style="margin-top:14px"><input name="name" placeholder="Name" required><input name="username" placeholder="Username" autocapitalize="none" required><input name="password" type="password" placeholder="Password" required>
+        <input name="rate" type="number" min="0" step="any" placeholder="Hourly rate (₹)" required><button class="btn" type="submit">Add worker</button></form></section>
+      <section class="card"><h2>Expenses</h2>${expRows ? `<table>${expRows}</table>` : '<p class="sub">No expenses yet.</p>'}
+        <form data-form="expense" style="margin-top:14px"><input name="category" list="cats" placeholder="Category (Milk, Gas, Rent…)" required>
+        <datalist id="cats"><option>Milk</option><option>Tea powder</option><option>Sugar</option><option>Gas</option><option>Snacks</option><option>Rent</option><option>Repairs</option><option>Other</option></datalist>
+        <input name="amount" type="number" min="1" step="any" placeholder="Amount (₹)" required><input name="note" placeholder="Note (optional)"><button class="btn" type="submit">Add expense</button></form></section>`;
+  }
+};
+
+function hydrate(el) {
+  el.querySelectorAll('img[data-pid]').forEach(im => apiBlobUrl(im.dataset.pid).then(u => { im.src = u; }).catch(() => {}));
+  el.querySelectorAll('.cu').forEach(c => {            // numbers count up to their new value
+    const to = +c.dataset.to, from = st.counts[c.dataset.k] || 0;
+    st.counts[c.dataset.k] = to;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) return;
+    const t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3); c.textContent = inr0(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+const skeleton = () => '<div class="sk tall"></div><div class="sk sm"></div><div class="sk"></div><div class="sk"></div>';
+
+async function loadTab(tab, opt = {}) {
+  st.tab = tab;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const el = document.getElementById('tab-content');
+  if (!el) return;
+  const seq = ++loadSeq;
+  const paint = html => {
+    if (seq !== loadSeq || (el.dataset.h === html && el.dataset.tab === tab)) return;
+    const y = window.scrollY;
+    el.innerHTML = html; el.dataset.h = html; el.dataset.tab = tab;
+    hydrate(el);
+    window.scrollTo(0, opt.tabSwitch ? 0 : y);
+  };
+  let painted = false;
+  if (!opt.fresh) { try { paint(await BUILD[tab](cacheOnly)); painted = true; } catch {} }
+  if (!painted && !opt.quiet) { el.innerHTML = skeleton(); el.dataset.h = ''; }
+  try { paint(await BUILD[tab](api)); }
+  catch (x) { if (!painted) el.innerHTML = `<div class="card"><p class="sub neg">${esc(x.message)}</p></div>`; else if (!opt.quiet) toast(x.message, true); }
+}
+
+function renderOwner(opt = {}) {
+  document.body.classList.add('has-nav');
+  if (!document.getElementById('tab-content')) { app.innerHTML = bar() + ownerNav() + '<main id="tab-content"></main>'; delete app.dataset.h; }
+  return loadTab(st.tab, opt);
+}
+
+const render = (opt = {}) => (st.role === 'owner' ? renderOwner(opt) : renderWorker(opt)).catch(x => toast(x.message, true));
+
+function start() {
+  if (!st.token) return showLogin();
+  app.innerHTML = ''; delete app.dataset.h;
+  render();
+  clearInterval(timer);
+  timer = setInterval(() => { if (document.hidden || busy || (document.activeElement && document.activeElement.tagName === 'INPUT')) return; render({fresh: true, quiet: true}); }, 30000);
+  syncOffline();
+}
+
+// ---------- events ----------
+app.addEventListener('click', async e => {
+  const im = e.target.closest('img[data-pid]');
+  if (im && im.src) return showImg(im.src);
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.sell) { if (!b.disabled) sellItem(+b.dataset.sell, b.dataset.name, +b.dataset.price); return; }   // instant, never blocked
+  if (busy) return;
+  busy = true;
+  try {
+    if (b.dataset.tab) { await loadTab(b.dataset.tab, {tabSwitch: true}); return; }
+    if (b.dataset.days) { st.days = +b.dataset.days; await loadTab('analysis'); return; }
+    if (b.dataset.pay) { st.pay = b.dataset.pay; return renderWorker({quiet: true}); }
+    if (b.dataset.toggleMenu) { await api(`/menu/${b.dataset.toggleMenu}`, {method: 'PATCH', json: {active: b.dataset.active !== 'true'}}); toast('Menu item updated'); return loadTab('settings', {fresh: true}); }
+    if (b.dataset.toggleWorker) { await api(`/workers/${b.dataset.toggleWorker}`, {method: 'PATCH', json: {active: b.dataset.active !== 'true'}}); toast('Worker updated'); return loadTab('settings', {fresh: true}); }
+    const a = b.dataset.act;
+    if (a === 'logout') return logout();
+    if (a === 'install') { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render({quiet: true}); } return; }
+    if (a === 'in') {
+      const p = await submitPhoto('clockin');
+      if (p.status === 'outside' || p.verified === false) throw new Error(p.reason || 'Outside shop. Cannot clock in');
+      await api('/clock-in', {method: 'POST'});
+      toast(p.status === 'unsure' ? 'Clocked in. Photo near shop (flagged for review).' : 'Clocked in. Photo verified ✅');
+    }
+    if (a === 'photo') {
+      const p = await submitPhoto('hourly');
+      if (p.status === 'outside' || p.verified === false) throw new Error(p.reason || 'Outside shop');
+      toast(p.status === 'unsure' ? 'Photo saved. Near shop (flagged for owner review).' : 'Photo verified at shop ✅');
+    }
+    if (a === 'out') { await syncOffline(); const r = await api('/clock-out', {method: 'POST'}); toast('Clocked out: ' + r.hours + ' h, ' + inr(r.earned)); }
+    if (a === 'undo') await undoSale();
+    if (a && a !== 'undo') render({fresh: true});
+  } catch (x) { toast(x.message, true); } finally { busy = false; }
+});
+
+app.addEventListener('submit', async e => {
+  const f = e.target;
+  if (!f.dataset.form || busy) return;
+  e.preventDefault();
+  busy = true;
+  const v = Object.fromEntries(new FormData(f));
+  try {
+    if (f.dataset.form === 'worker') { await api('/workers', {method: 'POST', json: {name: v.name, username: v.username, password: v.password, hourly_rate: +v.rate}}); toast('Worker added'); }
+    if (f.dataset.form === 'menu') { await api('/menu', {method: 'POST', json: {name: v.name, price: +v.price}}); toast('Item added'); }
+    if (f.dataset.form === 'expense') { await api('/expenses', {method: 'POST', json: {category: v.category, amount: +v.amount, note: v.note || null}}); toast('Expense added'); }
+    if (f.dataset.form === 'shop') {
+      const pos = await getPos();
+      await api('/settings/shop', {method: 'PUT', json: {lat: pos.lat, lng: pos.lng, radius_m: +v.radius}});
+      toast('Shop location saved (GPS accuracy ±' + Math.round(pos.acc) + ' m)');
+    }
+    if (f.dataset.form === 'target') { await api('/settings/target', {method: 'PUT', json: {amount: +v.amount}}); toast('Daily target saved'); }
+    f.reset();
+    loadTab(st.tab, {fresh: true});
+  } catch (x) { toast(x.message, true); } finally { busy = false; }
+});
+
+// ---------- connection, install, service worker ----------
+window.addEventListener('online', () => { setOffline(false); syncOffline(); if (st.token) render({fresh: true, quiet: true}); });
+window.addEventListener('offline', () => setOffline(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st.token) { syncOffline(); render({fresh: true, quiet: true}); } });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (st.token) { app.innerHTML = ''; delete app.dataset.h; render({quiet: true}); } });
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (!navigator.onLine) setOffline(true);
+
+start();
+</script>
+</body>
+</html>

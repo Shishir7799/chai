@@ -1,5 +1,5 @@
 kind = "api"
-previewPath = "/api" # TODO - should be excluded from preview in the first place
+previewPath = "/api"
 title = "API Server"
 version = "1.0.0"
 id = "3B4_FFSkEVBkAeYMFRJ2e"
@@ -7,7 +7,7 @@ id = "3B4_FFSkEVBkAeYMFRJ2e"
 [[services]]
 localPort = 8080
 name = "API Server"
-paths = ["/api"]
+paths = ["/api", "/health", "/manifest.webmanifest", "/sw.js", "/icons", "/.well-known", "/login", "/me", "/workers", "/menu", "/clock-in", "/clock-out", "/salary", "/settings", "/sales", "/photos", "/analytics", "/expenses"]
 
 [services.development]
 run = "pnpm --filter @workspace/api-server run dev"
@@ -15,18 +15,17 @@ run = "pnpm --filter @workspace/api-server run dev"
 [services.production]
 
 [services.production.build]
-args = ["pnpm", "--filter", "@workspace/api-server", "run", "build"]
-
-[services.production.build.env]
-NODE_ENV = "production"
+args = ["python", "-m", "pip", "install", "-r", "artifacts/api-server/shop/requirements.txt"]
 
 [services.production.run]
-# we don't run through pnpm to make startup faster in production
-args = ["node", "--enable-source-maps", "artifacts/api-server/dist/index.mjs"]
+args = ["python", "artifacts/api-server/shop/start.py"]
 
 [services.production.run.env]
-PORT = "8080"
-NODE_ENV = "production"
+CHAI_REQUIRE_DB = "1"
+CHAI_TZ = "Asia/Kolkata"
+CHAI_READ_ONLY = "0"
+CHAI_BOT_ENABLED = "1"
+CHAI_PHOTO_STORAGE = "supabase"
 
 [services.production.health.startup]
-path = "/api/healthz"
+path = "/api/health"
