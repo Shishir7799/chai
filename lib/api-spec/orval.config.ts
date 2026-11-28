@@ -26,7 +26,7 @@ export default defineConfig({
       target: "generated",
       client: "react-query",
       mode: "split",
-      baseUrl: "/api",
+      baseUrl: "",
       clean: true,
       prettier: true,
       override: {
@@ -52,9 +52,9 @@ export default defineConfig({
     },
     output: {
       workspace: apiZodSrc,
+      indexFiles: false,
       client: "zod",
       target: "generated",
-      schemas: { path: "generated/types", type: "typescript" },
       mode: "split",
       clean: true,
       prettier: true,

@@ -1,6 +1,18 @@
-# [Project name]
+# Chai Shop Manager
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An Expo mobile companion for an existing Indian chai shop management service.
+
+## Mobile companion
+
+- Run the managed `artifacts/chai-shop: expo` workflow for the mobile app.
+- `pnpm --filter @workspace/chai-shop run typecheck` checks the mobile app.
+- The uploaded FastAPI project is the reference for the existing shop API, not a request to migrate its Supabase database.
+- The user explicitly selected a new Expo app instead of deploying the plain-HTML PWA unchanged.
+- Demo data must always be labeled. Live-mode failures must never fall back to demo data.
+- Shop sales retain their original `client_id` and sale time when retried through `/sales/batch`.
+- Keep the original Supabase database, owner/worker access rules, and India timezone semantics.
+- Never include uploaded `.db` files or credentials in app assets or published source.
+- Live shop server hosting, durable photo storage, and Telegram service verification are separate from the native client. No production deployment has been made.
 
 ## Run & Operate
 

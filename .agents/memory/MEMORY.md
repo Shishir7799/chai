@@ -1,0 +1,2 @@
+- [Mobile app scope](mobile-app-scope.md) — user chose a new Expo companion rather than unchanged PWA deployment; keep existing Supabase business rules.
+- [API code generation](api-codegen.md) — avoid duplicate Zod and TypeScript request-body names; manual barrel fixes can be overwritten by codegen.

@@ -3,3 +3,8 @@
 
 # No need to store the pnpm store twice.
 .local
+
+# Original source and shop database must not be bundled in the mobile app.
+attached_assets
+.agents
+generated-artifacts

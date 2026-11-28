@@ -50,6 +50,10 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
+# Original shop data is private input, never an application asset.
+/attached_assets/*.db
+/generated-artifacts/
+
 # Replit
 .cache/
 .local/

@@ -1,36 +1,427 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
-servers:
-  - url: /api
-    description: Base API path
-tags:
-  - name: health
-    description: Health operations
+  version: 1.0.0
+  description: Chai Shop Manager existing FastAPI contract, consumed by the mobile companion.
 paths:
-  /healthz:
+  /api/healthz:
     get:
       operationId: healthCheck
-      tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
-          description: Healthy
+          description: Workspace health
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /health:
+    get:
+      operationId: getShopHealth
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /login:
+    post:
+      operationId: loginShop
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string}
+      responses:
+        "200":
+          description: Existing server bearer session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, role, name]
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string}
+                  role: {type: string, enum: [owner, worker]}
+                  name: {type: string}
+  /me:
+    get:
+      operationId: getShopMe
+      responses:
+        "200":
+          description: Current account
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Worker"}
+  /menu:
+    get:
+      operationId: getShopMenu
+      responses:
+        "200":
+          description: Menu
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/MenuItem"}
+    post:
+      operationId: createShopMenu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, price]
+              properties:
+                name: {type: string}
+                price: {type: number, exclusiveMinimum: 0}
+      responses:
+        "200":
+          description: Menu item
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MenuItem"}
+  /menu/{item_id}:
+    patch:
+      operationId: updateShopMenu
+      parameters:
+        - {name: item_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string}
+                price: {type: number}
+                active: {type: boolean}
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MenuItem"}
+  /workers:
+    get:
+      operationId: getShopWorkers
+      responses:
+        "200":
+          description: Workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Worker"}
+    post:
+      operationId: createShopWorker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, username, password]
+              properties:
+                name: {type: string}
+                username: {type: string}
+                password: {type: string}
+                hourly_rate: {type: number}
+      responses:
+        "200":
+          description: Worker
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Worker"}
+  /workers/{worker_id}:
+    patch:
+      operationId: updateShopWorker
+      parameters:
+        - {name: worker_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hourly_rate: {type: number}
+                active: {type: boolean}
+      responses:
+        "200":
+          description: Worker
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Worker"}
+  /clock-in:
+    post:
+      operationId: clockInShop
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /clock-out:
+    post:
+      operationId: clockOutShop
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /me/salary/today:
+    get:
+      operationId: getShopSalary
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /salary/today:
+    get:
+      operationId: getShopTeamSalary
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /me/photo-status:
+    get:
+      operationId: getShopPhotoStatus
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /sales:
+    post:
+      operationId: createShopSale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SaleInput"}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /sales/batch:
+    post:
+      operationId: syncShopSales
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sales]
+              properties:
+                sales:
+                  type: array
+                  items: {$ref: "#/components/schemas/SaleInput"}
+      responses:
+        "200":
+          description: Per-sale acknowledgement
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [status]
+                      properties:
+                        client_id: {type: string}
+                        status: {type: string}
+                        detail: {type: string}
+                        sale:
+                          type: object
+                          properties:
+                            id: {type: integer}
+                            item: {type: string}
+                            qty: {type: integer}
+                            amount: {type: number}
+                            payment_mode: {type: string}
+  /sales/undo-last:
+    post:
+      operationId: undoShopSale
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /me/sales/today:
+    get:
+      operationId: getShopMySales
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /analytics/home:
+    get:
+      operationId: getShopHome
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /analytics/overview:
+    get:
+      operationId: getShopOverview
+      parameters:
+        - {name: days, in: query, schema: {type: integer, default: 7, minimum: 1, maximum: 90}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /settings/target:
+    get:
+      operationId: getShopTarget
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+    put:
+      operationId: setShopTarget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: {type: number, exclusiveMinimum: 0}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /settings/shop:
+    get:
+      operationId: getShopLocation
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+    put:
+      operationId: setShopLocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng, radius_m]
+              properties:
+                lat: {type: number}
+                lng: {type: number}
+                radius_m: {type: number}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /photos:
+    get:
+      operationId: getShopPhotos
+      responses:
+        "200":
+          description: Owner photo list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Photo"}
+    post:
+      operationId: uploadShopPhoto
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind]
+              properties:
+                file: {type: string, format: binary}
+                kind: {type: string, enum: [clockin, hourly, check]}
+                lat: {type: number}
+                lng: {type: number}
+                accuracy: {type: number}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
+  /photos/{photo_id}/file:
+    get:
+      operationId: getShopPhotoFile
+      parameters:
+        - {name: photo_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200":
+          description: Authorized image bytes
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+  /expenses:
+    get:
+      operationId: getShopExpenses
+      responses:
+        "200":
+          description: Expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {type: object, additionalProperties: true}
+    post:
+      operationId: createShopExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, amount]
+              properties:
+                category: {type: string}
+                amount: {type: number}
+                note: {type: string}
+      responses:
+        "200":
+          $ref: "#/components/responses/Object"
 components:
+  responses:
+    Object:
+      description: Existing Chai server response
+      content:
+        application/json:
+          schema: {type: object, additionalProperties: true}
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
-
+        status: {type: string}
+    MenuItem:
+      type: object
+      required: [id, name, price, active]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        price: {type: number}
+        active: {type: boolean}
+    Worker:
+      type: object
+      required: [id, name, username, role, hourly_rate, active]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        username: {type: string}
+        role: {type: string, enum: [owner, worker]}
+        hourly_rate: {type: number}
+        active: {type: boolean}
+        telegram_id: {type: [string, "null"]}
+    SaleInput:
+      type: object
+      required: [item_id, qty, payment_mode, client_id, sold_at]
+      properties:
+        item_id: {type: integer}
+        qty: {type: integer, minimum: 1, maximum: 100}
+        payment_mode: {type: string, enum: [cash, upi]}
+        client_id: {type: string, maxLength: 40}
+        sold_at: {type: string}
+    Photo:
+      type: object
+      required: [id, worker, kind, taken_at]
+      properties:
+        id: {type: integer}
+        worker: {type: string}
+        kind: {type: string}
+        taken_at: {type: string}
+        verified: {type: [boolean, "null"]}
+        distance_m: {type: [number, "null"]}
+        lat: {type: [number, "null"]}
+        lng: {type: [number, "null"]}
