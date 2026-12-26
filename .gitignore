@@ -51,7 +51,7 @@ Thumbs.db
 .github/instructions/nx.instructions.md
 
 # Original shop data is private input, never an application asset.
-/attached_assets/*.db
+/attached_assets/
 /generated-artifacts/
 
 # Replit
@@ -61,6 +61,18 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *.egg-info/
-/artifacts/api-server/shop/.env
-/artifacts/api-server/shop/uploads/
-/artifacts/api-server/shop/*.db
+/backend/shop/.env
+/backend/shop/uploads/
+/backend/shop/*.db
+
+# Secrets and local data at any path (the entries above are the known spots).
+.env
+.env.*
+!.env.example
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.keystore
+*.jks
+*.p12

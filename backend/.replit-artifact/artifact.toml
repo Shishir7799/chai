@@ -1,0 +1,33 @@
+kind = "api"
+previewPath = "/api"
+title = "API Server"
+version = "1.0.0"
+id = "3B4_FFSkEVBkAeYMFRJ2e"
+
+[[services]]
+localPort = 8080
+name = "API Server"
+paths = ["/api", "/health", "/manifest.webmanifest", "/sw.js", "/icons", "/.well-known", "/login", "/me", "/workers", "/menu", "/clock-in", "/clock-out", "/salary", "/settings", "/sales", "/photos", "/analytics", "/expenses", "/telegram", "/internal"]
+
+[services.development]
+run = "pnpm --filter @workspace/api-server run dev"
+
+[services.production]
+
+[services.production.build]
+args = ["python", "-m", "pip", "install", "-r", "backend/shop/requirements.txt"]
+
+[services.production.run]
+args = ["python", "backend/shop/start.py"]
+
+[services.production.run.env]
+CHAI_REQUIRE_DB = "1"
+CHAI_TZ = "Asia/Kolkata"
+CHAI_READ_ONLY = "0"
+CHAI_INIT_DB = "0"
+CHAI_BOT_ENABLED = "0"
+CHAI_TELEGRAM_POLLING = "0"
+CHAI_PHOTO_STORAGE = "supabase"
+
+[services.production.health.startup]
+path = "/api/health"

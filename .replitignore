@@ -11,4 +11,4 @@ generated-artifacts
 **/__pycache__
 **/*.db
 **/.env
-artifacts/api-server/shop/uploads
+backend/shop/uploads

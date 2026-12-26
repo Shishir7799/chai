@@ -1,0 +1,53 @@
+# Render Blueprint: free FastAPI service, existing Supabase DB + private Storage.
+# Create it from the Render dashboard only after explicit approval; nothing here
+# deploys by itself. Secrets are prompted for and never stored in this file.
+services:
+  - type: web
+    name: chai-shop-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend/shop
+    buildCommand: pip install -r requirements.txt
+    startCommand: python start.py
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      # Runtime behavior
+      - key: CHAI_REQUIRE_DB
+        value: "1"
+      - key: CHAI_TZ
+        value: Asia/Kolkata
+      - key: CHAI_READ_ONLY
+        value: "0"
+      - key: CHAI_INIT_DB
+        value: "0"
+      - key: CHAI_BOT_ENABLED
+        value: "0"
+      - key: CHAI_TELEGRAM_POLLING
+        value: "0"
+      - key: CHAI_PHOTO_STORAGE
+        value: supabase
+      - key: CHAI_PHOTO_BUCKET
+        value: chai-photos
+      # Secrets: filled in the dashboard, never committed.
+      - key: CHAI_DATABASE_URL
+        sync: false
+      - key: CHAI_SECRET_KEY
+        sync: false
+      - key: CHAI_OWNER_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_SETUP_CODE
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: TICK_KEY
+        sync: false
