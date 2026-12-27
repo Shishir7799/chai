@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chai Shop</title>
-<meta name="theme-color" content="#0f3b35">
-<meta name="color-scheme" content="light dark">
+<title>Chai Shop Manager</title>
+<meta name="theme-color" content="#26287a">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chai Shop">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,11 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
-:root{--bg:#eef3f0;--card:#fff;--ink:#16302c;--mute:#5d746f;--line:#dbe5e1;--brand:#0f3b35;--brand2:#1d5a51;--accent:#f0b429;--accent-ink:#4a3300;
---good:#1f8f4e;--good-bg:#e3f5ea;--bad:#c8452f;--bad-bg:#fdeeea;--warn-bg:#fff5d9;--soft:#f3f7f5;--shadow:0 1px 2px rgba(15,59,53,.06),0 10px 28px rgba(15,59,53,.07);
+:root{--bg:#f4ecdd;--card:#fbf6ec;--ink:#1b1a3d;--mute:#6e6880;--line:#ddd1ba;--brand:#26287a;--brand2:#3d3f92;--accent:#f2a51a;--accent-ink:#1b1a3d;
+--good:#2e7a4f;--good-bg:#d7ebdd;--bad:#c8411b;--bad-bg:#f6d9ce;--warn-bg:#f6e3c2;--soft:#ece3d1;--shadow:0 2px 6px rgba(27,26,61,.05),0 18px 48px rgba(27,26,61,.08);
 --nav-h:64px;--r:18px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1513;--card:#132421;--ink:#e7f1ed;--mute:#93aaa4;--line:#243c37;--brand:#0a2b27;--brand2:#2f7d70;--accent:#f0b429;--accent-ink:#2a1d00;
---good:#43c27a;--good-bg:#12362a;--bad:#ff7a63;--bad-bg:#3a1c17;--warn-bg:#3a2f0e;--soft:#1a2e2a;--shadow:0 1px 2px rgba(0,0,0,.4)}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
@@ -134,6 +132,51 @@ datalist{display:none}
 .sk.tall{height:230px}.sk.sm{height:64px}
 @keyframes sh{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{color-scheme:light}
+body{background:radial-gradient(ellipse at 10% 12%,#fbe6b8 0,transparent 28%),var(--bg);color:var(--ink)}
+.bar{background:var(--brand);box-shadow:0 4px 20px rgba(27,26,61,.12);min-height:64px}
+.hero{background:linear-gradient(145deg,#1b1a3d 0%,#343477 100%)}
+.nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(27,26,61,.07)}
+.nav button{color:var(--mute)}
+.nav button.on{color:var(--brand)}
+.nav button.on .ni{background:#deddf0}
+.card,.kpi{box-shadow:var(--shadow)}
+.login-shell{width:min(1160px,100%);max-width:1160px;min-height:100svh;margin:0 auto;padding:clamp(20px,4vh,42px) clamp(20px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:center;gap:clamp(28px,6vw,84px)}
+.login-story{position:relative;isolation:isolate;overflow:hidden;min-height:500px;padding:clamp(28px,4vw,52px);border-radius:30px;background:radial-gradient(circle at 82% 86%,#45468e 0,transparent 35%),linear-gradient(145deg,#1b1a3d,#26287a 68%,#35367b);color:#fbf6ec;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 70px rgba(27,26,61,.2)}
+.login-story:before,.login-story:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.login-story:before{width:410px;height:410px;right:-190px;top:-190px}
+.login-story:after{width:300px;height:300px;right:-135px;top:-135px}
+.login-brand{display:flex;align-items:center;gap:12px}
+.login-mark{width:48px;height:48px;border-radius:16px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:26px;box-shadow:0 8px 24px #100f3633}
+.login-brand strong{display:block;font-size:17px;letter-spacing:.01em}
+.login-brand small,.login-eyebrow{display:block;color:#fbf6ecaa;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.login-copy{max-width:500px;margin:64px 0 30px}
+.login-copy h2{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-.045em;margin:12px 0 18px}
+.login-copy p{max-width:42ch;color:#fbf6eccb;font-size:16px;line-height:1.75;margin:0}
+.login-art{position:absolute;right:9%;bottom:16%;width:180px;height:180px;border:1px solid #ffffff26;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffffff14 0,transparent 68%)}
+.login-art:before,.login-art:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%}
+.login-art:before{inset:18px}.login-art:after{inset:38px}
+.login-cup{font-size:68px;filter:drop-shadow(0 18px 20px #11102a66);transform:rotate(-8deg)}
+.login-points{display:grid;gap:10px;max-width:420px}
+.login-point{display:flex;align-items:center;gap:10px;color:#fbf6ecdf;font-size:13px}
+.login-point i{width:24px;height:24px;border-radius:50%;background:#ffffff18;color:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:800}
+.login-panel{width:100%;padding:clamp(26px,4vw,44px);border-radius:26px;background:var(--card);border:1px solid #ffffffb8;box-shadow:0 20px 60px rgba(27,26,61,.1)}
+.login-eyebrow{color:var(--brand2);margin-bottom:13px}
+.login-copy .login-eyebrow{color:var(--accent)}
+.login-panel h1{font-size:clamp(30px,3vw,38px);line-height:1.12;letter-spacing:-.035em;margin:0 0 8px}
+.login-lead{font-size:15px;line-height:1.6;margin:0 0 28px;color:var(--mute)}
+.login-form{gap:17px}
+.login-form label{display:block;margin-bottom:7px;color:var(--ink);font-size:13px;font-weight:650}
+.login-form input{background:#fffdf8;border:1px solid var(--line);border-radius:13px;min-height:52px;padding:13px 15px}
+.login-form input:focus{border-color:var(--brand2);outline:3px solid #deddf0}
+.login-submit{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding:14px 18px;border-radius:13px;background:var(--brand);box-shadow:0 8px 18px #26287a26}
+.login-submit span:last-child{font-size:21px;line-height:1}
+.login-foot{display:flex;align-items:center;gap:9px;margin:22px 0 0;color:var(--mute);font-size:12px}
+.login-foot i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--good-bg);color:var(--good);font-style:normal;font-weight:800}
+@media(min-width:900px) and (max-width:1100px){.login-shell{padding:22px;gap:22px;grid-template-columns:minmax(380px,1.05fr) minmax(360px,.95fr)}.login-story{padding:30px 28px}.login-copy{max-width:360px}.login-copy h2{font-size:clamp(38px,4vw,46px)}.login-art{width:130px;height:130px;right:5%;bottom:16%}.login-art:before{inset:12px}.login-art:after{inset:26px}.login-cup{font-size:48px}}
+@media(min-width:900px){body.has-nav{padding-bottom:0}body.has-nav .bar{padding-left:252px}body.has-nav .nav{position:fixed;top:64px;bottom:0;left:0;right:auto;width:224px;height:auto;padding:20px 12px;flex-direction:column;align-items:stretch;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);box-shadow:8px 0 24px rgba(27,26,61,.04)}body.has-nav .nav:before{content:"SHOP WORKSPACE";padding:8px 12px 18px;color:var(--mute);font-size:10px;font-weight:800;letter-spacing:.15em}body.has-nav .nav button{flex:none;min-height:50px;flex-direction:row;justify-content:flex-start;gap:11px;padding:8px 12px;border-radius:13px;font-size:14px;color:var(--mute)}body.has-nav .nav button.on{background:#deddf0;color:var(--brand)}body.has-nav .nav button.on .ni{background:transparent}body.has-nav .nav .ni{width:30px;font-size:19px}body.has-nav main#tab-content{max-width:1360px;margin:0 auto 0 224px;padding:26px clamp(24px,4vw,56px) 48px}}
+@media(max-width:899px){.login-shell{grid-template-columns:1fr;min-height:100svh;max-width:620px;padding:clamp(14px,4vw,28px);gap:14px;align-content:center}.login-story{min-height:270px;padding:24px;border-radius:23px}.login-copy{margin:28px 0 18px}.login-copy h2{font-size:clamp(32px,8vw,44px);max-width:13ch;margin:8px 0 10px}.login-copy p{font-size:14px;max-width:44ch}.login-art{width:116px;height:116px;right:7%;bottom:12%}.login-art:before{inset:12px}.login-art:after{inset:25px}.login-cup{font-size:46px}.login-points{display:none}.login-panel{padding:26px;border-radius:23px}}
+@media(max-width:520px){.login-shell{padding:12px;gap:12px}.login-story{min-height:225px;padding:20px}.login-copy{margin:22px 0 0}.login-copy h2{font-size:34px}.login-copy p{max-width:31ch;font-size:13px}.login-art{width:80px;height:80px;right:8%;bottom:11%}.login-art:before{inset:8px}.login-art:after{inset:17px}.login-cup{font-size:34px}.login-panel{padding:23px 20px}.login-lead{margin-bottom:21px}}
 </style>
 </head>
 <body>
@@ -252,11 +295,22 @@ async function undoSale() {
 // ---------- login ----------
 function showLogin() {
   clearInterval(timer);
-  app.innerHTML = `<div class="login card"><h2 style="font-size:24px">☕ Chai Shop</h2>
-    <p class="sub">Log in to start your shift or see the shop.</p>
-    <form id="lf"><div><label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none" required></div>
-    <div><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required></div>
-    <button class="btn" type="submit">Log in</button></form></div>`;
+  app.innerHTML = `<main class="login-shell">
+    <section class="login-story" aria-label="Chai Shop Manager">
+      <div class="login-brand"><span class="login-mark" aria-hidden="true">☕</span><div><small>SHOP MANAGEMENT</small><strong>Chai Shop Manager</strong></div></div>
+      <div class="login-copy"><span class="login-eyebrow">YOUR SHOP, IN RHYTHM</span><h2>Every cup,<br>counted with care.</h2>
+        <p>Sales, shifts, and the little details that keep your shop moving, all in one place.</p></div>
+      <div class="login-art" aria-hidden="true"><span class="login-cup">☕</span></div>
+      <div class="login-points"><div class="login-point"><i>✓</i> Daily sales at a glance</div><div class="login-point"><i>✓</i> One simple workspace for your team</div></div>
+    </section>
+    <section class="login-panel">
+      <span class="login-eyebrow">STAFF PORTAL</span><h1>Welcome back</h1><p class="login-lead">Sign in with your shop account to continue.</p>
+      <form id="lf" class="login-form"><div><label for="u">Username</label><input id="u" placeholder="Enter your username" autocomplete="username" autocapitalize="none" required></div>
+        <div><label for="p">Password</label><input id="p" type="password" placeholder="Enter your password" autocomplete="current-password" required></div>
+        <button class="btn login-submit" type="submit"><span>Sign in</span><span aria-hidden="true">→</span></button></form>
+      <p class="login-foot"><i aria-hidden="true">✓</i> Secure sign-in for your shop team</p>
+    </section>
+  </main>`;
   document.getElementById('lf').onsubmit = async e => {
     e.preventDefault();
     try {
