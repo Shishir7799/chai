@@ -18,6 +18,7 @@ import {
   updateShopWorker,
   uploadShopPhoto,
   type MenuItem,
+  type UpdateShopWorkerBody,
   type UploadShopPhotoBodyKind,
 } from '@workspace/api-client-react';
 import * as Haptics from 'expo-haptics';
@@ -101,7 +102,7 @@ interface ShopValue {
   addMenu: (name: string, price: number) => Promise<Result>;
   updateMenu: (item: MenuItem, patch: { name?: string; price?: number; active?: boolean }) => Promise<Result>;
   addWorker: (b: { name: string; username: string; password: string; hourly_rate: number }) => Promise<Result>;
-  updateWorker: (id: number, patch: { hourly_rate?: number; active?: boolean }) => Promise<Result>;
+  updateWorker: (id: number, patch: UpdateShopWorkerBody) => Promise<Result>;
   clockIn: () => Promise<Result>;
   clockOut: () => Promise<Result>;
   setTarget: (n: number) => Promise<Result>;
@@ -628,10 +629,15 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateWorker = useCallback(
-    async (id: number, patch: { hourly_rate?: number; active?: boolean }): Promise<Result> => {
+    async (id: number, patch: UpdateShopWorkerBody): Promise<Result> => {
       if (modeRef.current === 'demo') {
-        updateDemo((s) => ({ ...s, workers: s.workers.map((w) => (w.id === id ? { ...w, ...patch } : w)) }));
-        return { ok: true, message: 'Worker updated.' };
+        const demoPatch = { ...patch };
+        delete demoPatch.new_password;
+        updateDemo((s) => ({ ...s, workers: s.workers.map((w) => (w.id === id ? { ...w, ...demoPatch } : w)) }));
+        return {
+          ok: true,
+          message: patch.new_password ? 'Worker updated. Demo passwords are not stored.' : 'Worker updated.',
+        };
       }
       return live(() => updateShopWorker(id, patch), 'Worker updated.');
     },

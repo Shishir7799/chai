@@ -76,12 +76,28 @@ class ContractTests(unittest.TestCase):
             owner = auth(client, "owner", "isolated-test-password")
             menu = client.post("/menu", headers=owner, json={"name": "Contract tea", "price": 12})
             self.assertEqual(menu.status_code, 200, menu.text)
+            worker_ids = {}
             for username in ("worker-a", "worker-b"):
                 response = client.post("/workers", headers=owner, json={
                     "name": username, "username": username, "password": "test-password", "hourly_rate": 20,
                 })
                 self.assertEqual(response.status_code, 200, response.text)
-            worker = auth(client, "worker-a", "test-password")
+                worker_ids[username] = response.json()["id"]
+            updated = client.patch(f"/workers/{worker_ids['worker-a']}", headers=owner, json={
+                "name": "Worker A Updated", "username": "worker-a-updated",
+                "hourly_rate": 30, "new_password": "updated-password",
+            })
+            self.assertEqual(updated.status_code, 200, updated.text)
+            self.assertEqual(updated.json()["name"], "Worker A Updated")
+            self.assertEqual(updated.json()["username"], "worker-a-updated")
+            self.assertEqual(updated.json()["hourly_rate"], 30)
+            self.assertNotIn("new_password", updated.json())
+            self.assertEqual(client.post("/login", data={
+                "username": "worker-a", "password": "test-password",
+            }).status_code, 401)
+            self.assertEqual(client.patch(f"/workers/{worker_ids['worker-b']}", headers=owner,
+                                          json={"username": "worker-a-updated"}).status_code, 400)
+            worker = auth(client, "worker-a-updated", "updated-password")
             other = auth(client, "worker-b", "test-password")
             self.assertEqual(client.get("/workers", headers=worker).status_code, 403)
             self.assertEqual(client.get("/analytics/home", headers=worker).status_code, 403)

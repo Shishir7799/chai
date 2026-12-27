@@ -110,6 +110,8 @@ h2{margin:0 0 10px;font-size:16px;letter-spacing:.2px}
 table{width:100%;border-collapse:collapse}
 td,th{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
 th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}td.r,th.r{text-align:right}
+.entry-table{margin:8px 0 14px}.entry-table td{vertical-align:middle}.entry-qty{max-width:84px;text-align:center;padding:8px}
+.worker-editor{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;padding:10px 0}.worker-editor label{display:grid;gap:5px}.worker-editor .worker-save{grid-column:1/-1}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}.dot.on{background:var(--good)}
 .delta{font-size:13px;font-weight:600;margin-left:6px}.delta.up{color:var(--good)}.delta.dn{color:var(--bad)}
 .tips{margin:0;padding-left:18px;display:grid;gap:6px}
@@ -274,13 +276,23 @@ async function syncOffline() {
 }
 
 function sellItem(item_id, name, price) {
-  const client_id = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  sellItems([{item_id, name, price, qty: 1}]);
+}
+
+function sellItems(lines) {
+  const sold_at = new Date().toISOString();
+  const entries = lines.map(x => ({
+    item_id: x.item_id, qty: x.qty, payment_mode: st.pay,
+    client_id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    sold_at, item_name: x.name, price: x.price, amount: x.price * x.qty
+  }));
   const q = qLoad();
   localStorage.setItem('q_user', st.name);
-  q.push({item_id, qty: 1, payment_mode: st.pay, client_id, sold_at: new Date().toISOString(), item_name: name, price});
-  qSave(q);
-  toast(name + ' · ' + inr(price));
-  renderWorker({quiet: true});          // instant: tile count goes up straight away
+  qSave([...q, ...entries]);
+  const count = lines.reduce((total, x) => total + x.qty, 0);
+  const amount = lines.reduce((total, x) => total + x.price * x.qty, 0);
+  toast(`${count} item${count === 1 ? '' : 's'} added · ${inr(amount)}`);
+  renderWorker({quiet: true});          // update the counter immediately
   syncOffline();                        // in the background
 }
 
@@ -454,10 +466,14 @@ function paceChart(h) {
 function workerHTML({sal, mine, menu, ps}) {
   const on = sal.on_shift, q = qLoad(), qItem = {};
   let qAmt = 0;
-  q.forEach(x => { qItem[x.item_id] = (qItem[x.item_id] || 0) + 1; qAmt += x.price || 0; });
-  const soldQty = mine.total_qty + q.length, soldAmt = mine.total_amount + qAmt;
-  const tiles = menu.map(m => `<button class="tile" data-sell="${m.id}" data-name="${esc(m.name)}" data-price="${m.price}" ${on ? '' : 'disabled'}>
-    <span class="n">${(mine.by_item[m.name] || 0) + (qItem[m.id] || 0)}</span><strong>${esc(m.name)}</strong>${inr(m.price)}</button>`).join('');
+  q.forEach(x => {
+    const qty = Number(x.qty) || 1;
+    qItem[x.item_id] = (qItem[x.item_id] || 0) + qty;
+    qAmt += x.amount == null ? (x.price || 0) * qty : x.amount;
+  });
+  const soldQty = mine.total_qty + q.reduce((total, x) => total + (Number(x.qty) || 1), 0), soldAmt = mine.total_amount + qAmt;
+  const rows = menu.map(m => `<tr><td><b>${esc(m.name)}</b><div class="mini">Sold today: ${(mine.by_item[m.name] || 0) + (qItem[m.id] || 0)}</div></td>
+    <td class="r">${inr(m.price)}</td><td class="r"><input class="entry-qty" name="qty-${m.id}" data-name="${esc(m.name)}" data-price="${m.price}" type="number" min="0" max="100" step="1" value="0" inputmode="numeric" aria-label="Quantity of ${esc(m.name)}" ${on ? '' : 'disabled'}></td></tr>`).join('');
   const secure = window.isSecureContext ? '' : '<div class="alert warn">Camera and location need a secure (https) link. Ask the owner for the https address.</div>';
   const photoCard = !on ? '' : ps.due
     ? `<div class="alert"><b>Hourly shop photo is due.</b><button class="btn gold" data-act="photo">Take shop photo</button></div>`
@@ -473,7 +489,9 @@ function workerHTML({sal, mine, menu, ps}) {
       ${photoCard}</section>
     <section class="card"><h2>Sell</h2>
       <div class="seg"><button data-pay="cash" class="${st.pay === 'cash' ? 'on' : ''}">Cash</button><button data-pay="upi" class="${st.pay === 'upi' ? 'on' : ''}">UPI</button></div>
-      <div class="tiles">${tiles || '<p class="sub">No items yet. Ask the owner to add the menu.</p>'}</div>
+      ${rows ? `<form data-form="sales-entry"><table class="entry-table"><thead><tr><th>Item</th><th class="r">Price</th><th class="r">Qty</th></tr></thead><tbody>${rows}</tbody></table>
+        <button class="btn gold" type="submit" ${on ? '' : 'disabled'}>Record entered sales</button></form>
+        <p class="mini">Enter each quantity, then record them together. Maximum 100 per item.</p>` : '<p class="sub">No items yet. Ask the owner to add the menu.</p>'}
       <p class="sub">Sold today: ${soldQty} items, ${inr(soldAmt)}</p>
       <button class="btn undo" data-act="undo">Undo last sale</button></section></main>`;
 }
@@ -588,7 +606,14 @@ const BUILD = {
   async settings(get) {
     const [menu, workers, shopS, targetS, exps] = await Promise.all([get('/menu'), get('/workers'), get('/settings/shop'), get('/settings/target'), get('/expenses?days=30')]);
     const menuRows = menu.map(m => `<tr><td>${esc(m.name)}</td><td class="r">${inr(m.price)}</td><td class="r"><button class="btn sm" data-toggle-menu="${m.id}" data-active="${m.active}">${m.active ? 'Hide' : 'Show'}</button></td></tr>`).join('');
-    const workerRows = workers.map(w => `<tr><td>${esc(w.name)}<div class="mini">@${esc(w.username)}</div></td><td class="r">${inr(w.hourly_rate)}/h</td><td class="r"><button class="btn sm" data-toggle-worker="${w.id}" data-active="${w.active}">${w.active ? 'Deactivate' : 'Activate'}</button></td></tr>`).join('');
+    const workerRows = workers.map(w => `<tr><td>${esc(w.name)}<div class="mini">@${esc(w.username)}</div></td><td class="r">${inr(w.hourly_rate)}/h</td><td class="r">
+      <button class="btn sm" data-edit-worker="${w.id}">Edit</button> <button class="btn sm" data-toggle-worker="${w.id}" data-active="${w.active}">${w.active ? 'Deactivate' : 'Activate'}</button></td></tr>
+      <tr id="worker-editor-${w.id}" hidden><td colspan="3"><form class="worker-editor" data-form="worker-update" data-worker-id="${w.id}">
+        <label>Name<input name="name" value="${esc(w.name)}" required minlength="2"></label>
+        <label>Username<input name="username" value="${esc(w.username)}" required autocapitalize="none" autocomplete="off"></label>
+        <label>Hourly rate (₹)<input name="rate" type="number" value="${w.hourly_rate}" min="0" step="any" required></label>
+        <label>New password (optional)<input name="new_password" type="password" minlength="4" autocomplete="new-password"></label>
+        <button class="btn worker-save" type="submit">Save worker</button></form></td></tr>`).join('');
     const expRows = exps.slice(0, 10).map(e => `<tr><td>${esc(e.category)}<div class="mini">${esc(e.note || '')}</div></td><td class="r">${inr(e.amount)}</td></tr>`).join('');
     return `${installHint()}
       <section class="card"><h2>Shop location</h2><p class="sub">${shopS.configured ? `Set. Workers must be within ${shopS.radius_m} m.` : 'Not set. Photos are saved but not checked.'}</p>
@@ -660,12 +685,21 @@ function start() {
 }
 
 // ---------- events ----------
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('input.entry-qty')) e.preventDefault();
+});
+
 app.addEventListener('click', async e => {
   const im = e.target.closest('img[data-pid]');
   if (im && im.src) return showImg(im.src);
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.sell) { if (!b.disabled) sellItem(+b.dataset.sell, b.dataset.name, +b.dataset.price); return; }   // instant, never blocked
+  if (b.dataset.editWorker) {
+    const editor = document.getElementById('worker-editor-' + b.dataset.editWorker);
+    if (editor) editor.hidden = !editor.hidden;
+    return;
+  }
   if (busy) return;
   busy = true;
   try {
@@ -701,7 +735,28 @@ app.addEventListener('submit', async e => {
   busy = true;
   const v = Object.fromEntries(new FormData(f));
   try {
+    if (f.dataset.form === 'sales-entry') {
+      const lines = [...f.querySelectorAll('input[name^="qty-"]')].map(input => ({
+        item_id: Number(input.name.slice(4)),
+        qty: Number(input.value),
+        name: input.dataset.name,
+        price: Number(input.dataset.price)
+      }));
+      if (lines.some(x => !Number.isInteger(x.qty) || x.qty < 0 || x.qty > 100))
+        throw new Error('Enter a whole quantity from 0 to 100 for each item');
+      const selected = lines.filter(x => x.qty > 0);
+      if (!selected.length) throw new Error('Enter a quantity for at least one item');
+      sellItems(selected);
+      f.reset();
+      return;
+    }
     if (f.dataset.form === 'worker') { await api('/workers', {method: 'POST', json: {name: v.name, username: v.username, password: v.password, hourly_rate: +v.rate}}); toast('Worker added'); }
+    if (f.dataset.form === 'worker-update') {
+      const patch = {name: String(v.name).trim(), username: String(v.username).trim(), hourly_rate: Number(v.rate)};
+      if (v.new_password) patch.new_password = v.new_password;
+      await api(`/workers/${f.dataset.workerId}`, {method: 'PATCH', json: patch});
+      toast('Worker updated');
+    }
     if (f.dataset.form === 'menu') { await api('/menu', {method: 'POST', json: {name: v.name, price: +v.price}}); toast('Item added'); }
     if (f.dataset.form === 'expense') { await api('/expenses', {method: 'POST', json: {category: v.category, amount: +v.amount, note: v.note || null}}); toast('Expense added'); }
     if (f.dataset.form === 'shop') {

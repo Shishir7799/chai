@@ -1,7 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import type { MenuItem } from '@workspace/api-client-react';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useFeedback } from '@/components/Feedback';
 import {
@@ -51,14 +50,16 @@ export default function SellScreen() {
   const total = lines.reduce((a, l) => a + l.item.price * l.qty, 0);
   const count = lines.reduce((a, l) => a + l.qty, 0);
 
-  const bump = (m: MenuItem, d: number) =>
-    setTicket((t) => {
-      const n = Math.max(0, Math.min(100, (t[m.id] ?? 0) + d));
-      const next = { ...t };
-      if (n) next[m.id] = n;
-      else delete next[m.id];
+  const setQuantity = (itemId: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+    const qty = Math.min(100, Number(value));
+    setTicket((current) => {
+      const next = { ...current };
+      if (qty > 0) next[itemId] = qty;
+      else delete next[itemId];
       return next;
     });
+  };
 
   const record = async () => {
     setBusy(true);
@@ -98,11 +99,11 @@ export default function SellScreen() {
             </Text>
             <Text style={{ color: c.primaryForeground, fontFamily: serif, fontSize: 26 }}>{inr(total)}</Text>
           </View>
-          <Button label="Record" icon="check" variant="accent" onPress={record} loading={busy} testID="record-sale" />
+          <Button label="Record sales" icon="check" variant="accent" onPress={record} loading={busy} testID="record-sale" />
         </>
       ) : (
         <Text style={{ color: c.primaryForeground, opacity: 0.75, fontFamily: F.m, fontSize: 13, flex: 1, textAlign: 'center', paddingVertical: 12 }}>
-          Tap items to build a ticket. Long-press to take one off.
+          Enter quantities beside the items, then record them together.
         </Text>
       )}
     </View>
@@ -147,39 +148,35 @@ export default function SellScreen() {
           onAction={() => go('/more')}
         />
       ) : (
-        <View style={styles.grid}>
-          {items.map((m) => {
-            const q = ticket[m.id] ?? 0;
-            return (
-              <Tap
-                key={m.id}
-                testID={`menu-${m.id}`}
-                onPress={() => bump(m, 1)}
-                onLongPress={() => bump(m, -1)}
-                style={[styles.tile, { backgroundColor: q ? c.primary : c.card, borderColor: q ? c.primary : c.border }]}
-              >
-                <Text style={{ fontFamily: F.s, fontSize: 15, color: q ? c.primaryForeground : c.foreground }} numberOfLines={2}>
+        <>
+          <View style={styles.entryHeader}>
+            <Text style={{ flex: 1, fontFamily: F.m, color: c.mutedForeground, fontSize: 12 }}>Item</Text>
+            <Text style={[styles.entryPrice, { fontFamily: F.m, color: c.mutedForeground }]}>Price</Text>
+            <Text style={[styles.entryQuantity, { fontFamily: F.m, color: c.mutedForeground }]}>Qty</Text>
+          </View>
+          <Card style={{ paddingVertical: 2, gap: 0 }}>
+            {items.map((m, i) => (
+              <View key={m.id} style={[styles.entryRow, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                <Text style={{ flex: 1, fontFamily: F.s, color: c.foreground, fontSize: 14 }} numberOfLines={2}>
                   {m.name}
                 </Text>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Text style={{ fontFamily: serif, fontSize: 20, color: q ? c.accent : c.primary }}>{inr(m.price)}</Text>
-                  {q ? (
-                    <Row style={{ gap: 6 }}>
-                      <Tap onPress={() => bump(m, -1)} hitSlop={8} style={[styles.minus, { backgroundColor: 'rgba(251,246,236,0.18)' }]}>
-                        <Feather name="minus" size={14} color={c.primaryForeground} />
-                      </Tap>
-                      <View style={[styles.qty, { backgroundColor: c.accent }]}>
-                        <Text style={{ fontFamily: F.b, color: c.ink, fontSize: 14 }}>{q}</Text>
-                      </View>
-                    </Row>
-                  ) : (
-                    <Feather name="plus" size={18} color={c.mutedForeground} />
-                  )}
-                </Row>
-              </Tap>
-            );
-          })}
-        </View>
+                <Text style={[styles.entryPrice, { fontFamily: serif, color: c.foreground, fontSize: 16 }]}>{inr(m.price)}</Text>
+                <TextInput
+                  accessibilityLabel={`Quantity of ${m.name}`}
+                  testID={`menu-${m.id}`}
+                  value={ticket[m.id] ? String(ticket[m.id]) : ''}
+                  onChangeText={(value) => setQuantity(m.id, value)}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  returnKeyType="done"
+                  placeholder="0"
+                  selectTextOnFocus
+                  style={[styles.qtyInput, { backgroundColor: c.background, color: c.foreground, borderColor: c.border }]}
+                />
+              </View>
+            ))}
+          </Card>
+        </>
       )}
 
       <Row>
@@ -281,9 +278,11 @@ function QueuePanel() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { flexBasis: '46%', flexGrow: 1, minHeight: 96, borderWidth: 1.5, borderRadius: 18, padding: 14, justifyContent: 'space-between', gap: 10 },
-  qty: { minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  minus: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  entryHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6 },
+  entryRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 9 },
+  entryPrice: { width: 76, textAlign: 'right', fontSize: 12 },
+  entryQuantity: { width: 58, textAlign: 'center', fontSize: 12 },
+  qtyInput: { width: 58, minHeight: 44, borderWidth: 1, borderRadius: 11, paddingHorizontal: 6, textAlign: 'center', fontFamily: F.b, fontSize: 16 },
   ticket: { marginHorizontal: 12, marginBottom: 10, borderRadius: 22, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   clear: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(251,246,236,0.12)' },
   qRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, paddingTop: 10 },

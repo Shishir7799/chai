@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import type { Worker } from '@workspace/api-client-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useFeedback } from '@/components/Feedback';
@@ -104,7 +104,7 @@ function OwnerTeam() {
               <Stat label="Pay today" value={inr(r.earned)} />
             </View>
             <Row>
-              <Button label="Edit rate" icon="edit-2" small variant="soft" onPress={() => setEditing(r.worker)} style={{ flex: 1 }} />
+              <Button label="Edit worker" icon="edit-2" small variant="soft" onPress={() => setEditing(r.worker)} style={{ flex: 1 }} />
               <Button
                 label={r.worker.active ? 'Deactivate' : 'Reactivate'}
                 icon={r.worker.active ? 'user-x' : 'user-check'}
@@ -141,7 +141,7 @@ function OwnerTeam() {
       )}
 
       <AddWorkerSheet visible={adding} onClose={() => setAdding(false)} />
-      <RateSheet worker={editing} onClose={() => setEditing(null)} />
+      <WorkerEditSheet worker={editing} onClose={() => setEditing(null)} />
     </Screen>
   );
 }
@@ -233,42 +233,65 @@ function AddWorkerSheet({ visible, onClose }: { visible: boolean; onClose: () =>
   );
 }
 
-function RateSheet({ worker, onClose }: { worker: Worker | null; onClose: () => void }) {
+function WorkerEditSheet({ worker, onClose }: { worker: Worker | null; onClose: () => void }) {
   const s = useShop();
   const { notify } = useFeedback();
+  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [rate, setRate] = useState('');
-  const [err, setErr] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
+  const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [lastId, setLastId] = useState<number | null>(null);
-  if (worker && worker.id !== lastId) {
-    setLastId(worker.id);
-    setRate(String(worker.hourly_rate));
-    setErr(null);
-  }
-  const save = async () => {
-    const r = Number(rate);
-    if (rate.trim() === '' || !Number.isFinite(r) || r < 0 || r > 10000) return setErr('Enter a rate between 0 and 10,000.');
+
+  useEffect(() => {
     if (!worker) return;
+    setName(worker.name);
+    setUsername(worker.username);
+    setRate(String(worker.hourly_rate));
+    setPassword('');
+    setErrs({});
+  }, [worker?.id]);
+
+  const save = async () => {
+    const e: Record<string, string> = {};
+    if (name.trim().length < 2) e.name = 'Enter their name.';
+    if (!/^[a-z0-9._-]{3,30}$/.test(username.trim())) e.username = '3-30 lowercase letters, numbers, dot, dash.';
+    const r = Number(rate);
+    if (rate.trim() === '' || !Number.isFinite(r) || r < 0 || r > 10000) e.rate = 'Enter a rate between 0 and 10,000.';
+    if (password && password.length < 4) e.password = 'At least 4 characters.';
+    setErrs(e);
+    if (Object.keys(e).length || !worker) return;
     setBusy(true);
-    const res = await s.updateWorker(worker.id, { hourly_rate: r });
+    const res = await s.updateWorker(worker.id, {
+      name: name.trim(),
+      username: username.trim(),
+      hourly_rate: r,
+      ...(password ? { new_password: password } : {}),
+    });
     setBusy(false);
     notify(res.message, res.ok ? 'success' : 'danger');
     if (res.ok) {
-      setLastId(null);
+      setPassword('');
       onClose();
     }
   };
+
   return (
-    <Sheet
-      visible={!!worker}
-      onClose={() => {
-        setLastId(null);
-        onClose();
-      }}
-      title={`Rate for ${worker?.name.split(' ')[0] ?? ''}`}
-    >
-      <Field label="Hourly rate (₹)" value={rate} onChangeText={setRate} keyboardType="decimal-pad" error={err} hint="Applies to hours already worked today too." />
-      <Button label="Save rate" icon="check" onPress={save} loading={busy} />
+    <Sheet visible={!!worker} onClose={onClose} title="Edit worker">
+      <Field label="Full name" value={name} onChangeText={setName} error={errs.name} placeholder="Worker name" />
+      <Field label="Username" value={username} onChangeText={(t) => setUsername(t.toLowerCase())} autoCapitalize="none" error={errs.username} />
+      <Field label="Hourly rate (₹)" value={rate} onChangeText={setRate} keyboardType="decimal-pad" error={errs.rate} hint="Applies to hours already worked today too." />
+      {s.mode === 'live' ? (
+        <Field
+          label="New password (optional)"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          error={errs.password}
+          hint="Leave blank to keep the current password."
+        />
+      ) : null}
+      <Button label="Save worker" icon="check" onPress={save} loading={busy} />
     </Sheet>
   );
 }

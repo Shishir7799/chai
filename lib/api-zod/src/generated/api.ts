@@ -96,11 +96,15 @@ export const GetShopWorkersResponseItem = zod.object({
 export const GetShopWorkersResponse = zod.array(GetShopWorkersResponseItem)
 
 
+export const createShopWorkerBodyHourlyRateMin = 0;
+
+
+
 export const CreateShopWorkerBody = zod.object({
   "name": zod.string(),
   "username": zod.string(),
   "password": zod.string(),
-  "hourly_rate": zod.number().optional()
+  "hourly_rate": zod.number().min(createShopWorkerBodyHourlyRateMin).optional()
 })
 
 export const CreateShopWorkerResponse = zod.object({
@@ -118,9 +122,18 @@ export const UpdateShopWorkerParams = zod.object({
   "worker_id": zod.coerce.number().int()
 })
 
+export const updateShopWorkerBodyHourlyRateMin = 0;
+
+export const updateShopWorkerBodyNewPasswordMin = 4;
+
+
+
 export const UpdateShopWorkerBody = zod.object({
-  "hourly_rate": zod.number().optional(),
-  "active": zod.boolean().optional()
+  "name": zod.string().optional(),
+  "username": zod.string().optional(),
+  "hourly_rate": zod.number().min(updateShopWorkerBodyHourlyRateMin).optional(),
+  "active": zod.boolean().optional(),
+  "new_password": zod.string().min(updateShopWorkerBodyNewPasswordMin).optional()
 })
 
 export const UpdateShopWorkerResponse = zod.object({

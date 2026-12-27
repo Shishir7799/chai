@@ -109,12 +109,18 @@ export type CreateShopWorkerBody = {
   name: string;
   username: string;
   password: string;
+  /** @minimum 0 */
   hourly_rate?: number;
 };
 
 export type UpdateShopWorkerBody = {
+  name?: string;
+  username?: string;
+  /** @minimum 0 */
   hourly_rate?: number;
   active?: boolean;
+  /** @minLength 4 */
+  new_password?: string;
 };
 
 export type SyncShopSalesBody = {

@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -136,14 +136,17 @@ class WorkerIn(BaseModel):
     name: str
     username: str
     password: str
-    hourly_rate: float = 0
+    hourly_rate: float = Field(default=0, ge=0)
     telegram_id: str | None = None
 
 
 class WorkerUpdate(BaseModel):
-    hourly_rate: float | None = None
+    name: str | None = None
+    username: str | None = None
+    hourly_rate: float | None = Field(default=None, ge=0)
     active: bool | None = None
     telegram_id: str | None = None
+    new_password: str | None = Field(default=None, min_length=4)
 
 
 class PasswordChange(BaseModel):
@@ -200,7 +203,23 @@ def update_worker(worker_id: int, body: WorkerUpdate, db: Session = Depends(get_
     w = db.get(User, worker_id)
     if not w or w.role != "worker":
         raise HTTPException(404, "Worker not found")
-    for field, value in body.model_dump(exclude_unset=True).items():
+    updates = body.model_dump(exclude_unset=True)
+    if "name" in updates:
+        updates["name"] = (updates["name"] or "").strip()
+        if len(updates["name"]) < 2:
+            raise HTTPException(400, "Worker name must be at least 2 characters")
+    if "username" in updates:
+        updates["username"] = (updates["username"] or "").strip()
+        if not updates["username"]:
+            raise HTTPException(400, "Username cannot be empty")
+        existing = db.scalar(select(User).where(
+            User.username == updates["username"], User.id != worker_id))
+        if existing:
+            raise HTTPException(400, "Username already taken")
+    new_password = updates.pop("new_password", None)
+    if new_password is not None:
+        w.password_hash = hash_password(new_password)
+    for field, value in updates.items():
         setattr(w, field, value)
     db.commit()
     return user_out(w)

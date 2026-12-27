@@ -129,7 +129,7 @@ paths:
                 name: {type: string}
                 username: {type: string}
                 password: {type: string}
-                hourly_rate: {type: number}
+                hourly_rate: {type: number, minimum: 0}
       responses:
         "200":
           description: Worker
@@ -148,8 +148,11 @@ paths:
             schema:
               type: object
               properties:
-                hourly_rate: {type: number}
+                name: {type: string}
+                username: {type: string}
+                hourly_rate: {type: number, minimum: 0}
                 active: {type: boolean}
+                new_password: {type: string, minLength: 4, writeOnly: true}
       responses:
         "200":
           description: Worker
