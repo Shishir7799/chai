@@ -1,7 +1,7 @@
 import type { UploadShopPhotoBodyKind } from '@workspace/api-client-react';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
 import { useFeedback } from '@/components/Feedback';
@@ -10,9 +10,9 @@ import { useShop } from '@/context/ShopContext';
 type Loc = { lat: number; lng: number; accuracy: number | null };
 
 export async function readLocation(): Promise<{ loc: Loc | null; denied: boolean; canAskAgain: boolean; error?: string }> {
-  const perm = await Location.requestForegroundPermissionsAsync();
-  if (perm.status !== 'granted') return { loc: null, denied: true, canAskAgain: perm.canAskAgain };
   try {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    if (perm.status !== 'granted') return { loc: null, denied: true, canAskAgain: perm.canAskAgain };
     const pos = await Promise.race([
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
       new Promise<null>((r) => setTimeout(() => r(null), 15000)),
@@ -33,8 +33,12 @@ export function usePhotoCapture() {
   const { notify, confirm } = useFeedback();
   const [busy, setBusy] = useState(false);
 
-  const capture = async (kind: UploadShopPhotoBodyKind): Promise<boolean> => {
-    if (busy) return false;
+  const [stage, setStage] = useState('');
+  const locked = useRef(false);
+  const capture = async (kind: UploadShopPhotoBodyKind, lens: 'front' | 'back'): Promise<boolean> => {
+    if (locked.current) return false;
+    locked.current = true;
+    setStage('Opening camera…');
     setBusy(true);
     try {
       const cam = await ImagePicker.requestCameraPermissionsAsync();
@@ -51,43 +55,71 @@ export function usePhotoCapture() {
         }
         return false;
       }
-      const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.55, allowsEditing: false });
-      if (shot.canceled || !shot.assets?.[0]) {
-        notify('Photo cancelled.', 'neutral');
-        return false;
-      }
-      const asset = shot.assets[0];
-      let { loc, denied, canAskAgain, error } = await readLocation();
-      if (!loc) {
-        const r = await confirm({
-          title: denied ? 'Location is off' : 'No GPS fix',
-          message:
-            (denied
-              ? 'Without location the shop cannot confirm you are there.'
-              : `${error ?? 'Could not read GPS.'} Without it the shop cannot confirm you are there.`) +
-            (mode === 'live' ? ' The server will mark this photo as failed.' : ' In demo it is simply saved as unverified.'),
-          confirmLabel: 'Send without location',
-          altLabel: denied && !canAskAgain && Platform.OS !== 'web' ? 'Open Settings' : 'Try GPS again',
+      for (;;) {
+        setStage('Opening camera…');
+        const shot = await ImagePicker.launchCameraAsync({
+          mediaTypes: ['images'], quality: 0.55, allowsEditing: false,
+          cameraType: lens === 'front' ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
         });
-        if (r === 'cancel') return false;
-        if (r === 'alt') {
-          if (denied && !canAskAgain && Platform.OS !== 'web') {
-            Linking.openSettings().catch(() => {});
+        if (shot.canceled || !shot.assets?.[0]) return false;
+        const asset = shot.assets[0];
+        const captured = Date.now();
+        for (;;) {
+          setStage('Checking location…');
+          const { loc, denied, canAskAgain, error } = await readLocation();
+          if (!loc) {
+            const blocked = denied && !canAskAgain && Platform.OS !== 'web';
+            const answer = await confirm({
+              title: denied ? 'Allow location' : 'GPS unavailable',
+              message: (error || 'Location permission is required.') +
+                ' The photo has not been sent. Enable precise location or step near a window.',
+              confirmLabel: blocked ? 'Open Settings' : 'Retry GPS',
+            });
+            if (answer !== 'confirm') return false;
+            if (blocked) {
+              await Linking.openSettings();
+              return false;
+            }
+            if (Date.now() - captured > 90000) break;
+            continue;
+          }
+          if (Date.now() - captured > 90000) {
+            notify('Please retake for a fresh location.', 'warning');
+            break;
+          }
+          const accuracy = loc.accuracy == null ? 'Accuracy unknown' : 'Accuracy ±' + Math.ceil(loc.accuracy) + ' m';
+          const weak = loc.accuracy == null || loc.accuracy > 100;
+          setStage('Review photo and GPS');
+          const choice = await confirm({
+            title: kind === 'clockin' ? 'Clock-in photo' : 'Hourly photo',
+            previewUri: asset.uri,
+            message: loc.lat.toFixed(5) + ', ' + loc.lng.toFixed(5) + ' · ' + accuracy +
+              (weak ? '\nWeak GPS. Retake near a window for a better reading.' : '') +
+              (mode === 'live' ? '\nSend photo and location to your shop for verification?' : '\nDemo only. Saved on this phone without verification.'),
+            confirmLabel: mode === 'live' ? 'Send photo + GPS' : 'Save on phone',
+            altLabel: 'Retake photo',
+          });
+          if (choice === 'cancel') return false;
+          if (choice === 'alt') break;
+          if (Date.now() - captured > 90000) {
+            notify('Photo expired. Please take a new one.', 'warning');
             return false;
           }
-          ({ loc } = await readLocation());
+          setStage(mode === 'live' ? 'Sending photo…' : 'Saving photo…');
+          const res = await savePhoto({ kind, uri: asset.uri, mimeType: asset.mimeType, loc });
+          notify(res.message, res.tone ?? (res.ok ? 'success' : 'danger'));
+          return res.ok;
         }
       }
-      const res = await savePhoto({ kind, uri: asset.uri, mimeType: asset.mimeType, loc });
-      notify(res.message, res.tone ?? (res.ok ? 'success' : 'danger'));
-      return res.ok;
     } catch {
-      notify('Camera could not open on this device.', 'danger');
+      notify('Could not finish the photo check. Check camera and location settings.', 'danger');
       return false;
     } finally {
+      locked.current = false;
+      setStage('');
       setBusy(false);
     }
   };
 
-  return { capture, busy };
+  return { capture, busy, stage };
 }

@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, FlatList, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PhotoMap } from '@/components/OwnerTools';
 import { PhotoImage } from '@/components/PhotoImage';
 import { Empty, ErrorState, F, Pill, SignedOutState, Skeleton, Tap, serif } from '@/components/ui';
 import { useShop } from '@/context/ShopContext';
@@ -15,6 +16,7 @@ export default function PhotosScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const photos = usePhotosData();
+  const [filter,setFilter] = useState(false);
   const [open, setOpen] = useState<ShopPhoto | null>(null);
 
   if (s.needsLogin)
@@ -43,7 +45,7 @@ export default function PhotosScreen() {
         </View>
       ) : (
         <FlatList
-          data={photos.data ?? []}
+          data={(photos.data ?? []).filter(p => !filter || !['verified','passed'].includes(p.status))}
           keyExtractor={(p) => String(p.id)}
           numColumns={2}
           columnWrapperStyle={{ gap: 12 }}
@@ -51,13 +53,18 @@ export default function PhotosScreen() {
           onRefresh={photos.refetch}
           refreshing={photos.refreshing}
           ListHeaderComponent={
+            <View style={{gap:8, marginBottom:8}}>
+              <Tap style={{padding:12,borderRadius:16,backgroundColor:c.primarySoft}} onPress={()=>setFilter(!filter)}>
+                <Text style={{fontFamily:F.s,color:c.primary}}>{filter ? 'Review only · Show all' : 'All recent photos · Filter for review'}</Text>
+              </Tap>
             <Text style={{ fontFamily: F.r, fontSize: 13, color: c.mutedForeground, marginBottom: 4 }}>
               {s.mode === 'demo'
                 ? 'Sample photos have no image and are not verified. Photos you take in demo show here, also unverified.'
                 : 'Latest photos from your server, checked against the shop location.'}
             </Text>
+            </View>
           }
-          ListEmptyComponent={<Empty icon="camera" title="No photos yet" body="Clock-in and hourly photos appear here." />}
+          ListEmptyComponent={<Empty icon="camera" title={filter?'No photos to review':'No photos yet'} body="Clock-in and hourly photos appear here." />}
           renderItem={({ item }) => {
             const st = photoStatusLabel(item);
             return (
@@ -67,7 +74,7 @@ export default function PhotosScreen() {
                   {item.worker}
                 </Text>
                 <Text style={{ fontFamily: F.r, fontSize: 12, color: c.mutedForeground }}>
-                  {item.kind} · {timeLabel(item.takenAt)}
+                  {item.kind} · {item.takenAt.slice(0,10)} · {timeLabel(item.takenAt)}
                   {item.distance != null ? ` · ${item.distance} m` : ''}
                 </Text>
                 <Pill label={st.label} tone={st.tone} />
@@ -77,7 +84,7 @@ export default function PhotosScreen() {
         />
       )}
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
-        <Pressable style={[styles.viewer, { backgroundColor: 'rgba(23,22,74,0.92)' }]} onPress={() => setOpen(null)}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} style={{backgroundColor:c.ink}}><Pressable style={[styles.viewer, { backgroundColor: 'rgba(23,22,74,0.92)' }]} onPress={() => setOpen(null)}>
           {open ? (
             <View style={{ width: '100%', gap: 12 }}>
               <PhotoImage photo={open} style={styles.big} />
@@ -92,10 +99,11 @@ export default function PhotosScreen() {
                 {open.distance != null ? ` · ${open.distance} m from shop` : ''}
               </Text>
               <Pill label={photoStatusLabel(open).label} tone={photoStatusLabel(open).tone} />
+              <PhotoMap photo={open} />
               <Row />
             </View>
           ) : null}
-        </Pressable>
+        </Pressable></ScrollView>
       </Modal>
     </View>
   );
@@ -114,6 +122,6 @@ function Row() {
 const styles = StyleSheet.create({
   card: { flex: 1, borderWidth: 1, borderRadius: 18, padding: 8, gap: 5 },
   img: { width: '100%', height: 150, borderRadius: 12, overflow: 'hidden' },
-  viewer: { flex: 1, justifyContent: 'center', padding: 20 },
+  viewer: { flex: 1, justifyContent: 'center', padding: 20, paddingTop: 48, paddingBottom: 44 },
   big: { width: '100%', aspectRatio: 3 / 4, borderRadius: 18, overflow: 'hidden' },
 });

@@ -302,7 +302,24 @@ function MyShift() {
   const { notify } = useFeedback();
   const pay = useMySalary();
   const photo = usePhotoState();
-  const { capture, busy: shooting } = usePhotoCapture();
+  const { capture, busy: shooting, stage } = usePhotoCapture();
+  const [lens, setLens] = useState<'front' | 'back'>('front');
+  const cameraOptions = (
+    <View style={{ gap: 8 }}>
+      <Row style={{ gap: 8 }}>
+        {(['front', 'back'] as const).map(side => (
+          <Button key={side} testID={'lens-' + side} style={{ flex: 1 }}
+            label={side === 'front' ? 'Front' : 'Back'}
+            icon={side === 'front' ? 'user' : 'camera'}
+            variant={lens === side ? 'primary' : 'soft'} disabled={shooting}
+            onPress={() => setLens(side)} />
+        ))}
+      </Row>
+      <Text accessibilityLiveRegion="polite" style={{ color: c.mutedForeground, fontFamily: F.m, fontSize: 13 }}>
+        {stage || 'Choose a camera. Review the photo and GPS before saving. No background tracking.'}
+      </Text>
+    </View>
+  );
   const [busy, setBusy] = useState<'in' | 'out' | null>(null);
   const on = !!pay.data?.on_shift;
 
@@ -339,8 +356,9 @@ function MyShift() {
               <Text style={{ fontFamily: F.b, color: c.foreground, fontSize: 15 }}>Start your shift</Text>
               <Step n={1} text="Take a clock-in photo at the counter (camera + GPS)." />
               <Step n={2} text="Clock in within 10 minutes of the photo." />
-              <Button label="Take clock-in photo" icon="camera" variant="accent" onPress={() => capture('clockin')} loading={shooting} testID="clockin-photo" />
-              <Button label="Clock in" icon="log-in" onPress={() => doClock('in')} loading={busy === 'in'} testID="clock-in" />
+              {cameraOptions}
+              <Button label="Take clock-in photo" icon="camera" variant="accent" onPress={() => capture('clockin', lens)} disabled={!!busy} loading={shooting} testID="clockin-photo" />
+              <Button label="Clock in" icon="log-in" onPress={() => doClock('in')} disabled={shooting} loading={busy === 'in'} testID="clock-in" />
             </Card>
           ) : (
             <>
@@ -354,16 +372,17 @@ function MyShift() {
                 <Text style={{ fontFamily: F.r, color: c.mutedForeground, fontSize: 13 }}>
                   Last accepted photo {agoLabel(photo.data?.minutes_since)}. One photo every {photo.data?.interval_min ?? 60} minutes.
                 </Text>
+                {cameraOptions}
                 <Button
                   label="Take hourly photo"
                   icon="camera"
                   variant={photo.data?.due ? 'accent' : 'soft'}
-                  onPress={() => capture('hourly')}
-                  loading={shooting}
+                  onPress={() => capture('hourly', lens)}
+                  disabled={!!busy} loading={shooting}
                   testID="hourly-photo"
                 />
               </Card>
-              <Button label="Clock out" icon="log-out" variant="danger" onPress={() => doClock('out')} loading={busy === 'out'} testID="clock-out" />
+              <Button label="Clock out" icon="log-out" variant="danger" onPress={() => doClock('out')} disabled={shooting} loading={busy === 'out'} testID="clock-out" />
             </>
           )}
           {s.mode === 'demo' ? (

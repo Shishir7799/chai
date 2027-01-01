@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   kicker: { fontFamily: F.s, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 2 },
   title: { fontFamily: serif, fontSize: 32, letterSpacing: -0.5 },
-  card: { borderWidth: 1, padding: 16 },
+  card: { borderWidth: 1, padding: 16, shadowColor: '#191C42', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 99, alignSelf: 'flex-start' },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: -6 },

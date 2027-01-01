@@ -1,3 +1,4 @@
+import { OwnerTools } from '@/components/OwnerTools';
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -46,6 +47,18 @@ export default function HomeScreen() {
       </Screen>
     );
   return s.role === 'owner' ? <OwnerHome /> : <WorkerHome />;
+}
+
+function NewSale() {
+  const c = useColors();
+  return (
+    <Tap onPress={() => go('/sell')} testID="home-new-sale"
+      style={{ backgroundColor: c.accent, borderRadius: 14, minHeight: 48, marginTop: 16,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+      <Feather name="plus-circle" color={c.ink} size={19} />
+      <Text style={{ fontFamily: F.b, fontSize: 16, color: c.ink }}>New sale</Text>
+    </Tap>
+  );
 }
 
 function DemoNotice() {
@@ -101,22 +114,23 @@ function OwnerHome() {
               <Text style={{ color: c.primaryForeground, opacity: 0.75, fontFamily: F.m, fontSize: 14 }}>
                 {d.orders} orders · {d.totalQty} items{d.bestSeller ? ` · ${d.bestSeller} leads` : ''}
               </Text>
-              <View style={{ marginTop: 18, gap: 8 }}>
+              {d.target > 0 && <View style={{ marginTop: 18, gap: 8 }}>
                 <Progress value={pct} track="rgba(251,246,236,0.14)" fill={c.accent} />
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Text style={{ color: c.primaryForeground, opacity: 0.7, fontFamily: F.m, fontSize: 12 }}>
                     Target {inr(d.target)} · {Math.round(pct * 100)}%
                   </Text>
                   <Text style={{ color: c.accent, fontFamily: F.b, fontSize: 12 }}>
-                    {d.totalSales >= d.target ? `Crossed by ${inr(d.totalSales - d.target)}` : `${inr(d.target - d.totalSales)} to go`}
+                    {d.totalSales === d.target ? 'Target reached' : d.totalSales > d.target ? `Crossed by ${inr(d.totalSales - d.target)}` : `${inr(d.target - d.totalSales)} to go`}
                   </Text>
                 </Row>
-              </View>
+              </View>}
               {d.headline ? (
                 <Text style={{ marginTop: 14, color: c.primaryForeground, fontFamily: serif, fontStyle: 'italic', fontSize: 16, lineHeight: 22 }}>
                   {d.headline}
                 </Text>
               ) : null}
+              <NewSale />
             </View>
           </Animated.View>
 
@@ -133,6 +147,7 @@ function OwnerHome() {
             <Tile icon="users" label="On shift" value={`${onShift.length}`} sub={onShift.map((w) => w.name.split(' ')[0]).join(', ') || 'Nobody yet'} />
           </View>
 
+          <OwnerTools />
           <SectionTitle title="Photo alerts" action={d.alerts.length ? 'Review' : undefined} onAction={() => go('/photos')} />
           {d.alerts.length === 0 ? (
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -255,6 +270,7 @@ function WorkerHome() {
             <Text style={[styles.heroKicker, { color: c.accent }]}>My sales today</Text>
             <Text style={[styles.heroNum, { color: c.primaryForeground }]}>{inr(sales.data?.total_amount ?? 0)}</Text>
             <Text style={{ color: c.primaryForeground, opacity: 0.75, fontFamily: F.m }}>{sales.data?.total_qty ?? 0} items sold by you</Text>
+            <NewSale />
           </View>
           <View style={styles.grid}>
             <Tile icon="clock" label={pay.data?.on_shift ? 'On shift' : 'Off shift'} value={`${(pay.data?.hours ?? 0).toFixed(1)} h`} sub="worked today" />

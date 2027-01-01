@@ -32,6 +32,7 @@ export default function SellScreen() {
   const { notify, confirm } = useFeedback();
   const menu = useMenuData();
   const mine = useMySales();
+  const [query, setQuery] = useState('');
   const [ticket, setTicket] = useState<Record<number, number>>({});
   const [pay, setPay] = useState<PayMode>('cash');
   const [busy, setBusy] = useState(false);
@@ -46,6 +47,9 @@ export default function SellScreen() {
     );
 
   const items = (menu.data ?? []).filter((m) => m.active);
+  const term = query.trim().toLowerCase();
+  const matches = items.filter(m => m.name.toLowerCase().includes(term));
+  const visibleItems = term ? items.filter(m => ticket[m.id] || matches.includes(m)) : items;
   const lines = items.filter((m) => ticket[m.id]).map((m) => ({ item: m, qty: ticket[m.id] }));
   const total = lines.reduce((a, l) => a + l.item.price * l.qty, 0);
   const count = lines.reduce((a, l) => a + l.qty, 0);
@@ -66,7 +70,7 @@ export default function SellScreen() {
     const r = await s.recordSale(lines, pay);
     setBusy(false);
     notify(r.message, r.tone ?? (r.ok ? 'success' : 'danger'));
-    if (r.ok) setTicket({});
+    if (r.ok) { setTicket({}); setQuery(''); }
   };
 
   const undo = async () => {
@@ -149,14 +153,29 @@ export default function SellScreen() {
         />
       ) : (
         <>
-          <View style={styles.entryHeader}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14,
+            borderRadius: 14, borderWidth: 1, borderColor: c.input, backgroundColor: c.card }}>
+            <Feather name="search" size={18} color={c.mutedForeground} />
+            <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search menu"
+              placeholder="Search menu" placeholderTextColor={c.mutedForeground}
+              autoCorrect={false} returnKeyType="search"
+              style={{ flex: 1, minHeight: 48, color: c.text, fontFamily: F.m, fontSize: 16 }} />
+            {query.length > 0 && <Tap onPress={() => setQuery('')} style={{ padding: 13 }}>
+              <Text style={{ fontFamily: F.b, color: c.primary }}>Clear</Text>
+            </Tap>}
+          </View>
+          {!!term && <Text style={{ color: c.mutedForeground, fontFamily: F.m }}>
+            {matches.length ? matches.length + (matches.length === 1 ? ' match' : ' matches') : 'No matches'}
+            {visibleItems.length > matches.length ? ' + selected items' : ''}
+          </Text>}
+          {!!visibleItems.length && <View style={styles.entryHeader}>
             <Text style={{ flex: 1, fontFamily: F.m, color: c.mutedForeground, fontSize: 12 }}>Item</Text>
             <Text style={[styles.entryPrice, { fontFamily: F.m, color: c.mutedForeground }]}>Price</Text>
             <Text style={[styles.entryQuantity, { fontFamily: F.m, color: c.mutedForeground }]}>Qty</Text>
-          </View>
+          </View>}
           <Card style={{ paddingVertical: 2, gap: 0 }}>
-            {items.map((m, i) => (
-              <View key={m.id} style={[styles.entryRow, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+            {visibleItems.map((m, i) => (
+              <View key={m.id} style={[styles.entryRow, !!ticket[m.id] && { backgroundColor: c.accentSoft, borderRadius: 10 }, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
                 <Text style={{ flex: 1, fontFamily: F.s, color: c.foreground, fontSize: 14 }} numberOfLines={2}>
                   {m.name}
                 </Text>

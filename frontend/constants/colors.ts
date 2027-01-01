@@ -7,7 +7,7 @@ const colors = {
     text: '#1B1A3D',
     tint: '#26287A',
 
-    background: '#F4ECDD',
+    background: '#F7F5EF',
     foreground: '#1B1A3D',
 
     card: '#FBF6EC',
@@ -19,29 +19,29 @@ const colors = {
     secondary: '#E9DFCB',
     secondaryForeground: '#1B1A3D',
 
-    muted: '#ECE3D1',
-    mutedForeground: '#6E6880',
+    muted: '#F0EDE6',
+    mutedForeground: '#615E72',
 
-    accent: '#F2A51A',
+    accent: '#FFB940',
     accentForeground: '#1B1A3D',
 
     destructive: '#C8411B',
     destructiveForeground: '#FBF6EC',
 
-    border: '#DDD1BA',
-    input: '#D3C5A9',
+    border: '#E6DFD2',
+    input: '#CFC4B0',
 
-    ink: '#17164A',
+    ink: '#191C42',
     inkSoft: '#2C2B66',
     success: '#2E7A4F',
     warning: '#A86300',
-    primarySoft: '#DEDDF0',
-    accentSoft: '#FBE6B8',
+    primarySoft: '#E5E6F8',
+    accentSoft: '#FFEBC4',
     successSoft: '#D7EBDD',
     destructiveSoft: '#F6D9CE',
     warningSoft: '#F6E3C2',
   },
-  radius: 14,
+  radius: 16,
 };
 
 export default colors;

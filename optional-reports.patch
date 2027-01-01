@@ -1,0 +1,36 @@
+--- a/backend/shop/analytics.py
++++ b/backend/shop/analytics.py
+@@ -143,7 +143,21 @@
+             lead = max(ranked, key=lambda w: w["sales_per_hour"])
+             tips.append(f"{lead['worker']} sells the most per hour worked (₹{lead['sales_per_hour']:.0f}/h).")
+ 
+-    return {"days": days, "totals": cur, "previous": prev,
++    # Owner overview only. Aggregate shifts by stable worker ID, including inactive workers.
++    attendance = {}
++    for shift, user in shifts:
++        entry = attendance.setdefault(user.id, {"id": user.id, "worker": user.name,
++            "hours": 0.0, "dates": set(), "pay": 0.0})
++        worked = shift_hours(shift)
++        entry["hours"] += worked
++        entry["pay"] += worked * user.hourly_rate
++        entry["dates"].add(shift.clock_in.date().isoformat())
++    for record in attendance.values():
++        record["dates"] = sorted(record["dates"])
++        record["hours"] = round(record["hours"], 2)
++        record["pay"] = round(record["pay"], 2)
++    return {"attendance": list(attendance.values()),
++            "days": days, "totals": cur, "previous": prev,
+             "change": {"sales": pct(cur["sales"], prev["sales"]), "profit": pct(cur["profit"], prev["profit"]),
+                        "qty": pct(cur["qty"], prev["qty"])},
+             "daily": daily_out, "by_hour": hour_out, "by_weekday": weekday_out, "by_item": item_out,
+--- a/backend/shop/photos.py
++++ b/backend/shop/photos.py
+@@ -160,7 +160,7 @@
+ def photo_out(p: Photo, worker: str):
+     return {"id": p.id, "worker": worker, "kind": p.kind, "taken_at": p.taken_at.isoformat(timespec="seconds"),
+             "verified": p.verified, "distance_m": round(p.distance_m) if p.distance_m is not None else None,
+-            "lat": p.lat, "lng": p.lng}
++            "lat": p.lat, "lng": p.lng, "accuracy": p.accuracy, "status": p.status}
+ 
+ 
+ @router.get("/photos", dependencies=[Depends(owner_only)])

@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ interface ConfirmOpts {
   confirmLabel: string;
   destructive?: boolean;
   altLabel?: string;
+  previewUri?: string;
 }
 type ConfirmResult = 'confirm' | 'cancel' | 'alt';
 
@@ -77,8 +78,9 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
       ) : null}
       <Modal visible={!!dlg} transparent animationType="fade" onRequestClose={() => close('cancel')}>
         <View style={styles.backdrop}>
-          <View style={[styles.dialog, { backgroundColor: c.card }]}>
+          <ScrollView style={{ flexGrow: 0, borderRadius: 24, backgroundColor: c.card }} contentContainerStyle={styles.dialog}>
             <Text style={{ fontFamily: serif, fontSize: 22, color: c.foreground }}>{dlg?.title}</Text>
+            {dlg?.previewUri ? <Image source={{ uri: dlg.previewUri }} accessibilityLabel="Shift photo preview" resizeMode="contain" style={{ height: 190, borderRadius: 14, backgroundColor: c.ink }} /> : null}
             <Text style={{ fontFamily: F.r, fontSize: 15, color: c.mutedForeground, lineHeight: 21 }}>{dlg?.message}</Text>
             <View style={{ gap: 10, marginTop: 8 }}>
               <Button
@@ -90,7 +92,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
               {dlg?.altLabel ? <Button label={dlg.altLabel} variant="soft" onPress={() => close('alt')} /> : null}
               <Button label="Cancel" variant="ghost" onPress={() => close('cancel')} testID="confirm-cancel" />
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </Ctx.Provider>

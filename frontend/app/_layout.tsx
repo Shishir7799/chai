@@ -39,6 +39,7 @@ function RootLayoutNav() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="connect" options={{ title: 'Connect your shop', presentation: 'modal' }} />
+      <Stack.Screen name="operations" options={{ title: "Shop tools" }} />
       <Stack.Screen name="photos" options={{ title: 'Photo review' }} />
     </Stack>
   );

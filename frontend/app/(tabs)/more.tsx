@@ -39,6 +39,7 @@ export default function MoreScreen() {
         <>
           <TargetCard />
           <MenuCard />
+          <Button label="Shop tools & reports" icon="bar-chart-2" onPress={() => go('/operations')} />
           <ExpensesCard />
           <LocationCard />
         </>

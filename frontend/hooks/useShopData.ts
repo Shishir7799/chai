@@ -209,7 +209,7 @@ export function usePhotosData(): Loadable<ShopPhoto[]> {
   const q = useGetShopPhotos({ query: { enabled: on, queryKey: getGetShopPhotosQueryKey() } });
   if (s.mode === 'demo') return demoLoad(s.demo.photos);
   return fromQuery(q, (d) =>
-    (d as { id: number; worker: string; kind: string; taken_at: string; verified?: boolean | null; distance_m?: number | null; lat?: number | null; lng?: number | null }[]).map(
+    (d as { id: number; worker: string; kind: string; taken_at: string; accuracy?: number; status?: ShopPhoto['status']; verified?: boolean | null; distance_m?: number | null; lat?: number | null; lng?: number | null }[]).map(
       (p) => ({
         id: p.id,
         worker: p.worker,
@@ -219,7 +219,8 @@ export function usePhotosData(): Loadable<ShopPhoto[]> {
         distance: p.distance_m ?? null,
         lat: p.lat ?? null,
         lng: p.lng ?? null,
-        status: p.verified === true ? 'passed' : p.verified === false ? 'failed' : 'no_shop',
+        accuracy: p.accuracy ?? null,
+        status: p.status ?? (p.verified === true ? 'passed' : p.verified === false ? 'failed' : 'no_shop'),
       }),
     ),
   );
