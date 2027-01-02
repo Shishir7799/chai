@@ -245,7 +245,7 @@ body.has-nav .mobilecart{bottom:calc(73px + env(safe-area-inset-bottom))}
 body.has-nav #tab-content:has(.deck){padding-bottom:98px}
 .tool{flex-direction:column;font-size:12px;padding:11px 3px}.actions{gap:6px}.keys{gap:5px}.keys button{font-size:13px;padding:6px 9px}
 .kpi{padding:13px}.kpi .v{font-size:23px}.bar b{font-size:18px}.bar{padding-inline:12px}.bar span{font-size:12px}
-.bar button{font-size:12px;padding:6px}.ordergrid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt{scroll-margin-top:8px}.bar button[data-act=install]{display:none}}
+.bar button{font-size:12px;padding:6px}.ordergrid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt{scroll-margin-top:8px}.bar{flex-wrap:wrap}.bar span{flex-wrap:wrap}}
 @media(max-width:374px){.stepper input{width:34px}.product{padding:7px}.stepper{gap:1px}.ordergrid{gap:5px}.brandmark{display:none}.kpi .v{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -417,7 +417,7 @@ function showLogin() {
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const bar = title => `<div class="bar"><b>${title || '<i class="brandmark">'+icon('cup')+'</i> Chai Shop'}</b><span>${deferredInstall ? '<button data-act="install">Install app</button>' : ''}${esc(st.name)}<button data-act="logout">Log out</button></span></div>`;
+const bar = title => `<div class="bar"><b>${title || '<i class="brandmark">'+icon('cup')+'</i> Chai Shop'}</b><span>${!standalone ? '<button data-act="install">Install app</button>' : ''}${esc(st.name)}<button data-act="logout">Log out</button></span></div>`;
 const installHint = () => standalone ? '' : (deferredInstall
   ? `<div class="alert"><b>Install this as an app</b><span class="mini">Opens full screen with its own icon, and works offline.</span><button class="btn gold" data-act="install">Install app</button></div>`
   : (isIOS ? `<div class="alert"><b>Install this as an app</b><span class="mini">Tap the Share button, then “Add to Home Screen”.</span></div>` : ''));
@@ -1175,7 +1175,20 @@ app.addEventListener('click', async e => {
     const a = b.dataset.act;
     if(a==='lens'){st.front=!st.front;b.textContent=st.front?'Front camera':'Back camera';return;}
     if (a === 'logout') return logout();
-    if (a === 'install') { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render({quiet: true}); } return; }
+    if (a === 'install') {
+      if (deferredInstall) {
+        const prompt = deferredInstall;
+        deferredInstall = null;
+        await prompt.prompt();
+        await prompt.userChoice;
+      } else {
+        const help = isIOS ? 'In Safari, tap Share and choose Add to Home Screen.' :
+          /android/i.test(navigator.userAgent) ? 'Open this site in Chrome. Tap the three dots, then Add to Home screen. Choose Install if offered. If only a shortcut is available, use it to open the site.' :
+          'On Android, open this address in Chrome and choose Add to Home screen from the menu. On iPhone, use Safari, Share, then Add to Home Screen.';
+        dialogBox('Install Chai Shop', '<p>'+help+'</p><p class="mini">This installs the web app. No Expo account or APK is required. If already installed, check your app drawer.</p>');
+      }
+      return;
+    }
     if (a === 'in') {
       const p = await submitPhoto('clockin');
       if (p.status === 'outside' || p.verified === false) throw new Error(p.reason || 'Outside shop. Cannot clock in');
