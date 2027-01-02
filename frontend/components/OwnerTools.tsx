@@ -27,6 +27,11 @@ export function OwnerTools() {
         <Text style={{ fontFamily: F.s, color:c.foreground, fontSize:13 }}>{label}</Text>
       </Tap>)}
     </View>
+    <Tap onPress={()=>go('/operations?section=Today')} style={{flexDirection:'row',alignItems:'center',gap:10,padding:15,borderRadius:16,backgroundColor:c.ink}}>
+      <Feather name="check-square" color={c.accent} size={20}/>
+      <Text style={{flex:1,fontFamily:F.s,color:c.card}}>Daily checklist & reminders</Text>
+      <Feather name="arrow-right" color={c.card} size={18}/>
+    </Tap>
   </Card>;
 }
 

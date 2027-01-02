@@ -50,3 +50,8 @@ export function offset(lat: number, lng: number, originLat: number, originLng: n
   const y = (originLat - lat) * 111195;
   return { x, y, distance: Math.hypot(x,y) };
 }
+
+export const denominations = [500,200,100,50,20,10,5,2,1];
+export function noteTotal(counts: Record<number,string>) {
+  return denominations.reduce((sum,n)=>sum+n*Number(counts[n] || 0),0);
+}

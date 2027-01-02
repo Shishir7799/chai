@@ -100,6 +100,14 @@ def handle_command(text: str, chat_id: str) -> None:
     with SessionLocal() as db:
         today_start = datetime.combine(date.today(), time.min)
 
+        if cmd.split("@")[0] in ("remind", "reminders", "goal"):
+            if chat_id != _owner_chat_id():
+                return
+            import owner_reminders
+            reply = owner_reminders.command(db, text)
+            if reply:
+                send_message(reply, chat_id)
+            return
         if cmd == "today":
             rows = db.execute(
                 select(func.sum(Sale.amount), func.count(Sale.id),
@@ -165,7 +173,7 @@ def handle_command(text: str, chat_id: str) -> None:
 
         else:
             send_message(
-                "Commands:\n/today — sales so far\n/workers — who's on shift\n/cash — expected cash in drawer",
+                "Commands:\n/today — sales so far\n/workers — who's on shift\n/cash — expected cash in drawer\n/goal - sales target\n/reminders - daily schedule",
                 chat_id,
             )
 

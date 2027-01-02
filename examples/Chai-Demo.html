@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chai Shop · Interactive demo</title>
+<meta name="theme-color" content="#0e3832">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chai Shop">
+<meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<style>
+:root{--bg:#f4ecdd;--card:#fbf6ec;--ink:#1b1a3d;--mute:#6e6880;--line:#ddd1ba;--brand:#26287a;--brand2:#3d3f92;--accent:#f2a51a;--accent-ink:#1b1a3d;
+--good:#2e7a4f;--good-bg:#d7ebdd;--bad:#c8411b;--bad-bg:#f6d9ce;--warn-bg:#f6e3c2;--soft:#ece3d1;--shadow:0 2px 6px rgba(27,26,61,.05),0 18px 48px rgba(27,26,61,.08);
+--nav-h:64px;--r:18px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+body.has-nav{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bar{background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.bar b{font-size:18px;letter-spacing:.2px}.bar span{display:flex;gap:8px;align-items:center}
+.bar button{background:#ffffff1f;border:0;color:#fff;border-radius:10px;padding:7px 12px;min-height:36px}
+.offbar{display:none;background:#7a3b00;color:#fff;text-align:center;font-size:13px;padding:6px 10px}
+body.is-offline .offbar{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--brand);display:flex;z-index:10}
+.nav button{flex:1;border:0;background:none;color:#ffffffa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:6px 2px;min-height:48px}
+.nav button.on{color:#fff;font-weight:600}.nav button.on .ni{background:#ffffff26}
+.ni{font-size:21px;width:46px;text-align:center;padding:2px 0;border-radius:14px;transition:background .2s}
+main{max-width:760px;margin:0 auto;padding:14px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+h2{margin:0 0 10px;font-size:16px;letter-spacing:.2px}
+.lbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:14px;margin:8px 0}.mini{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r{text-align:right}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:600;background:var(--brand);color:#fff;width:100%;min-height:48px}
+.btn.gold{background:var(--accent);color:var(--accent-ink)}.btn.out{background:var(--bad);color:#fff}
+.btn.undo{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.btn.sm{padding:8px 14px;font-size:14px;width:auto;min-height:38px}
+.btn:disabled{opacity:.5}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--brand) 0%,#14524a 100%);color:#fff;border:0;padding:18px}
+.hero .lbl{color:#ffffffb3}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero-num{font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.chip{display:inline-block;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;background:#ffffff26}
+.chip.up{background:#1f8f4e;color:#fff}.chip.dn{background:#c8452f;color:#fff}
+.story{margin:12px 0 0;font-size:15px;color:#ffffffee}
+.ring{width:92px;height:92px;flex:none}.rg-bg{fill:none;stroke:#ffffff2b;stroke-width:9}.rg-fg{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .8s}
+.rg-t{fill:#fff;font-size:19px;font-weight:700}.rg-s{fill:#ffffffb3;font-size:8px}
+.pace{margin:14px -4px 0}
+.pace svg{display:block;width:100%;height:auto}
+.pc-grid{stroke:#ffffff22;stroke-width:1}.pc-typ{fill:none;stroke:#ffffff88;stroke-width:2;stroke-dasharray:5 5}
+.pc-area{fill:#f0b4292e}.pc-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pc-dot{fill:var(--accent);stroke:#fff;stroke-width:2}.pc-t{fill:#ffffffb3;font-size:11px}
+.legend-row{display:flex;gap:16px;font-size:12px;color:#ffffffb3;margin-top:2px}
+.lg{display:inline-block;width:14px;height:0;border-top:3px solid var(--accent);margin-right:6px;vertical-align:middle}.lg.usual{border-top:2px dashed #ffffff99}
+/* attention */
+.ok-strip{background:var(--good-bg);color:var(--good);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px}
+.neutral-strip{background:var(--soft);color:var(--mute);border-radius:14px;padding:12px 14px;font-size:14px}
+.att{border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.att.bad{background:var(--bad-bg);color:var(--bad)}.att.warn{background:var(--warn-bg);color:var(--ink)}
+.att:last-child{margin-bottom:0}
+/* kpis */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+/* team */
+.wcard{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wcard:last-child{border-bottom:0;padding-bottom:0}.wcard:first-of-type{padding-top:0}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--soft);color:var(--mute);border:3px solid var(--line);flex:none}
+.wcard.ok .av{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.wcard.watch .av{border-color:var(--accent);color:var(--ink);background:var(--warn-bg)}
+.wcard.late .av,.wcard.outside .av{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.wm{flex:1;min-width:0}.wm b{display:block}.wm .mini{display:block}
+.wn{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.wn .mini{display:block;font-weight:400}
+.wph{width:46px;height:46px;border-radius:10px;object-fit:cover;background:var(--line);flex:none;cursor:zoom-in}
+/* feed */
+.feed-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}
+.feed-item:last-child{border-bottom:0}
+.badge{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:600;background:var(--soft);color:var(--mute)}
+.badge.ok{background:var(--good-bg);color:var(--good)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.warn{background:var(--warn-bg);color:var(--ink)}
+/* worker */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{position:relative;text-align:left;border:2px solid var(--brand2);background:var(--card);border-radius:16px;padding:16px 14px;min-height:104px;transition:transform .08s}
+.tile:active:not(:disabled){transform:scale(.97);background:var(--accent);color:var(--accent-ink)}
+.tile:disabled{border-color:var(--line);color:var(--mute);cursor:not-allowed}
+.tile strong{display:block;font-size:20px}.tile .n{position:absolute;right:10px;top:10px;background:var(--brand);color:#fff;border-radius:99px;min-width:30px;text-align:center;padding:2px 8px;font-weight:700}
+.tile:disabled .n{background:var(--line);color:var(--mute)}
+.seg,.seg3{display:grid;border:2px solid var(--brand2);border-radius:14px;overflow:hidden}
+.seg{grid-template-columns:1fr 1fr}.seg3{grid-template-columns:repeat(3,1fr)}
+.seg button,.seg3 button{border:0;background:var(--card);padding:11px;font-weight:600;color:var(--brand2);min-height:44px}
+.seg button.on,.seg3 button.on{background:var(--brand2);color:#fff}
+.sync-badge{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.alert{background:var(--warn-bg);border:1px solid var(--accent);border-radius:14px;padding:12px;margin:8px 0 0;display:grid;gap:6px}
+.alert.warn{background:var(--bad-bg);border-color:var(--bad)}
+/* charts (other tabs) */
+.chart{display:flex;align-items:flex-end;gap:6px;height:160px;overflow-x:auto}
+.col{flex:1;min-width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.col i{display:block;width:100%;background:var(--brand2);border-radius:6px 6px 0 0}.col.peak i{background:var(--accent)}
+.col span{font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}td.r,th.r{text-align:right}
+.entry-table{margin:8px 0 14px}.entry-table td{vertical-align:middle}.entry-qty{max-width:84px;text-align:center;padding:8px}
+.worker-editor{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;padding:10px 0}.worker-editor label{display:grid;gap:5px}.worker-editor .worker-save{grid-column:1/-1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px}.dot.on{background:var(--good)}
+.delta{font-size:13px;font-weight:600;margin-left:6px}.delta.up{color:var(--good)}.delta.dn{color:var(--bad)}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{margin:0}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line);cursor:zoom-in;display:block}
+.ph figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.bad-t{color:var(--bad);font-weight:600}
+form{display:grid;gap:10px}label{font-size:14px;color:var(--mute)}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:46px}
+.login{max-width:380px;margin:12vh auto 0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:99;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+.toast.err{background:var(--bad);color:#fff}
+.modal{position:fixed;inset:0;background:#000d;z-index:20;display:grid;place-items:center;padding:12px}
+.sheet{background:var(--card);border-radius:16px;padding:12px;max-width:520px;width:100%;display:grid;gap:10px}
+.sheet video,.sheet img{width:100%;max-height:70vh;border-radius:12px;background:#000;object-fit:cover}
+datalist{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* loading skeleton */
+.sk{border-radius:var(--r);background:linear-gradient(90deg,var(--line) 25%,var(--soft) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s infinite;height:90px}
+.sk.tall{height:230px}.sk.sm{height:64px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{color-scheme:light}
+body{background:radial-gradient(ellipse at 10% 12%,#fbe6b8 0,transparent 28%),var(--bg);color:var(--ink)}
+.bar{background:var(--brand);box-shadow:0 4px 20px rgba(27,26,61,.12);min-height:64px}
+.hero{background:linear-gradient(145deg,#1b1a3d 0%,#343477 100%)}
+.nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(27,26,61,.07)}
+.nav button{color:var(--mute)}
+.nav button.on{color:var(--brand)}
+.nav button.on .ni{background:#deddf0}
+.card,.kpi{box-shadow:var(--shadow)}
+.login-shell{width:min(1160px,100%);max-width:1160px;min-height:100svh;margin:0 auto;padding:clamp(20px,4vh,42px) clamp(20px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:center;gap:clamp(28px,6vw,84px)}
+.login-story{position:relative;isolation:isolate;overflow:hidden;min-height:500px;padding:clamp(28px,4vw,52px);border-radius:30px;background:radial-gradient(circle at 82% 86%,#45468e 0,transparent 35%),linear-gradient(145deg,#1b1a3d,#26287a 68%,#35367b);color:#fbf6ec;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 70px rgba(27,26,61,.2)}
+.login-story:before,.login-story:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.login-story:before{width:410px;height:410px;right:-190px;top:-190px}
+.login-story:after{width:300px;height:300px;right:-135px;top:-135px}
+.login-brand{display:flex;align-items:center;gap:12px}
+.login-mark{width:48px;height:48px;border-radius:16px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:26px;box-shadow:0 8px 24px #100f3633}
+.login-brand strong{display:block;font-size:17px;letter-spacing:.01em}
+.login-brand small,.login-eyebrow{display:block;color:#fbf6ecaa;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.login-copy{max-width:500px;margin:64px 0 30px}
+.login-copy h2{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-.045em;margin:12px 0 18px}
+.login-copy p{max-width:42ch;color:#fbf6eccb;font-size:16px;line-height:1.75;margin:0}
+.login-art{position:absolute;right:9%;bottom:16%;width:180px;height:180px;border:1px solid #ffffff26;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffffff14 0,transparent 68%)}
+.login-art:before,.login-art:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%}
+.login-art:before{inset:18px}.login-art:after{inset:38px}
+.login-cup{font-size:68px;filter:drop-shadow(0 18px 20px #11102a66);transform:rotate(-8deg)}
+.login-points{display:grid;gap:10px;max-width:420px}
+.login-point{display:flex;align-items:center;gap:10px;color:#fbf6ecdf;font-size:13px}
+.login-point i{width:24px;height:24px;border-radius:50%;background:#ffffff18;color:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:800}
+.login-panel{width:100%;padding:clamp(26px,4vw,44px);border-radius:26px;background:var(--card);border:1px solid #ffffffb8;box-shadow:0 20px 60px rgba(27,26,61,.1)}
+.login-eyebrow{color:var(--brand2);margin-bottom:13px}
+.login-copy .login-eyebrow{color:var(--accent)}
+.login-panel h1{font-size:clamp(30px,3vw,38px);line-height:1.12;letter-spacing:-.035em;margin:0 0 8px}
+.login-lead{font-size:15px;line-height:1.6;margin:0 0 28px;color:var(--mute)}
+.login-form{gap:17px}
+.login-form label{display:block;margin-bottom:7px;color:var(--ink);font-size:13px;font-weight:650}
+.login-form input{background:#fffdf8;border:1px solid var(--line);border-radius:13px;min-height:52px;padding:13px 15px}
+.login-form input:focus{border-color:var(--brand2);outline:3px solid #deddf0}
+.login-submit{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding:14px 18px;border-radius:13px;background:var(--brand);box-shadow:0 8px 18px #26287a26}
+.login-submit span:last-child{font-size:21px;line-height:1}
+.login-foot{display:flex;align-items:center;gap:9px;margin:22px 0 0;color:var(--mute);font-size:12px}
+.login-foot i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--good-bg);color:var(--good);font-style:normal;font-weight:800}
+@media(min-width:900px) and (max-width:1100px){.login-shell{padding:22px;gap:22px;grid-template-columns:minmax(380px,1.05fr) minmax(360px,.95fr)}.login-story{padding:30px 28px}.login-copy{max-width:360px}.login-copy h2{font-size:clamp(38px,4vw,46px)}.login-art{width:130px;height:130px;right:5%;bottom:16%}.login-art:before{inset:12px}.login-art:after{inset:26px}.login-cup{font-size:48px}}
+@media(min-width:900px){body.has-nav{padding-bottom:0}body.has-nav .bar{padding-left:252px}body.has-nav .nav{position:fixed;top:64px;bottom:0;left:0;right:auto;width:224px;height:auto;padding:20px 12px;flex-direction:column;align-items:stretch;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);box-shadow:8px 0 24px rgba(27,26,61,.04)}body.has-nav .nav:before{content:"SHOP WORKSPACE";padding:8px 12px 18px;color:var(--mute);font-size:10px;font-weight:800;letter-spacing:.15em}body.has-nav .nav button{flex:none;min-height:50px;flex-direction:row;justify-content:flex-start;gap:11px;padding:8px 12px;border-radius:13px;font-size:14px;color:var(--mute)}body.has-nav .nav button.on{background:#deddf0;color:var(--brand)}body.has-nav .nav button.on .ni{background:transparent}body.has-nav .nav .ni{width:30px;font-size:19px}body.has-nav main#tab-content{max-width:1360px;margin:0 auto 0 224px;padding:26px clamp(24px,4vw,56px) 48px}}
+@media(max-width:899px){.login-shell{grid-template-columns:1fr;min-height:100svh;max-width:620px;padding:clamp(14px,4vw,28px);gap:14px;align-content:center}.login-story{min-height:270px;padding:24px;border-radius:23px}.login-copy{margin:28px 0 18px}.login-copy h2{font-size:clamp(32px,8vw,44px);max-width:13ch;margin:8px 0 10px}.login-copy p{font-size:14px;max-width:44ch}.login-art{width:116px;height:116px;right:7%;bottom:12%}.login-art:before{inset:12px}.login-art:after{inset:25px}.login-cup{font-size:46px}.login-points{display:none}.login-panel{padding:26px;border-radius:23px}}
+@media(max-width:520px){.login-shell{padding:12px;gap:12px}.login-story{min-height:225px;padding:20px}.login-copy{margin:22px 0 0}.login-copy h2{font-size:34px}.login-copy p{max-width:31ch;font-size:13px}.login-art{width:80px;height:80px;right:8%;bottom:11%}.login-art:before{inset:8px}.login-art:after{inset:17px}.login-cup{font-size:34px}.login-panel{padding:23px 20px}.login-lead{margin-bottom:21px}}
+/* Counter and shift tools */
+:root{--ink:#142e2b;--brand:#10463e;--brand2:#146256;--card:#fffefa;--line:#dedfd5;--bg:#f4f4ed;--soft:#efefe7;--mute:#5d6c68;--accent:#ffc456;--accent-ink:#28240f;--r:20px;--shadow:0 2px 3px #1f3a2f04,0 8px 24px #1f3a2f06}
+html{scroll-padding-top:88px}body{font-variant-numeric:tabular-nums}
+.bar{background:#0e3832;gap:10px}.bar span{font-size:14px;min-width:0;overflow-wrap:anywhere}.bar button{flex-shrink:0}
+.bar b,.inline,.tool,.between,.stepper,.pillrow,.keys{display:flex;align-items:center;gap:9px}
+.bar b{white-space:nowrap;font-family:Georgia,serif;font-size:22px;font-weight:500}
+.brandmark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--ink)}
+.ico{width:21px;height:21px;flex:none;vertical-align:middle;stroke-linecap:round;stroke-linejoin:round}
+body.has-nav .nav button.on,body.has-nav .nav button.on .ni{background:#e1efe7}
+body.has-nav .nav .ni{display:grid;place-items:center;height:31px}
+.hero{background:radial-gradient(ellipse at 100% 0%,#216357 0,transparent 65%),#103930;padding:clamp(18px,2.5vw,30px)}
+.hero-num,.display-price{font:500 clamp(36px,5vw,54px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:6px 0 12px}
+.hero .story{font-size:14px}.kpi .v{letter-spacing:-.04em}.kpi{padding:17px}
+button{touch-action:manipulation}button:not(:disabled):active{transform:scale(.975)}
+button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #d2881e;outline-offset:2px}
+[hidden]{display:none!important}.between{justify-content:space-between;flex-wrap:wrap}
+.pillrow,.keys{flex-wrap:wrap}.eyebrow{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pagetitle{font:500 clamp(29px,4vw,38px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:4px 0}
+.dashboard{display:grid;gap:14px}.deck{display:grid;gap:15px;align-items:start;min-width:0}.deck>*{min-width:0}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.tool,.quiet,.stepper button,.keys button,.paychip,.pin{background:var(--card);border:1px solid var(--line);border-radius:13px;font-size:14px;font-weight:650;min-height:44px;padding:10px 13px;color:var(--brand)}
+.tool{justify-content:center;gap:7px;min-height:54px}.tool:first-child{background:var(--brand);color:white;border-color:var(--brand)}
+.tools{display:grid;gap:12px}.compact{padding:16px}.compact h2{margin:0}
+.ordergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:10px}
+.product{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:10px;display:grid;gap:6px;align-content:space-between;min-width:0}
+.product.picked{background:#f0f9f1;border-color:#45836c;box-shadow:inset 0 0 0 1px #45836c}
+.product .name{padding:4px;border:0;background:transparent;text-align:left;font-weight:700;overflow-wrap:anywhere;line-height:1.25;flex:1}
+.product .price{display:block;color:var(--brand2);margin-top:7px;font-size:18px;font-weight:500}
+.product .inline{align-items:flex-start;gap:2px}
+.pin{background:none;border:0;padding:0;min-width:34px;min-height:38px;color:var(--mute)}
+.pin[aria-pressed=true]{color:#ad6005}.pin[aria-pressed=true] svg{fill:#ffc456}
+.stepper{gap:4px}.stepper button{padding:0;flex:1;min-width:32px;font-size:21px;background:white}.stepper button:last-child{color:white;background:var(--brand);border-color:var(--brand)}
+.stepper input{min-width:0;padding:0;width:42px;text-align:center;font-weight:700;border:none;background:transparent;appearance:textfield}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.keys button.active,.paychip[aria-pressed=true]{background:#e0efe6;border-color:#377864}
+.keys button{padding:7px 12px}.keys button:disabled{opacity:.48}
+.receipt{display:grid;gap:12px;align-content:start}.receipt .big{font-family:Georgia,serif;font-weight:500}
+.lineitem{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:center}
+.lineitem span:first-child{flex:1;overflow-wrap:anywhere}.lineitem button{border:none;background:none;color:var(--bad);width:34px;height:36px}
+.receipt .keytotal{font-weight:700;font-size:19px;color:var(--ink)}.receipt input{background:white}
+.checkout{display:grid;gap:10px}.checkout .seg{margin:0}
+#changeout,.resultbox{display:block;padding:12px 14px;border-radius:12px;font-weight:700;background:#e0f1e5;color:#195d46}
+#changeout.short,.resultbox.short{color:#963912;background:#ffeddd}
+.receipt label,.dialogbox label{font-weight:600;display:grid;gap:6px}
+.mobilecart{display:none}.new-order{background:var(--accent);color:var(--accent-ink);font-size:17px}
+.dialogbox{background:var(--card);color:var(--ink);border-radius:22px;border:1px solid var(--line);width:min(490px,94vw);max-height:88dvh;padding:20px;box-shadow:0 24px 100px #0003}
+.dialogbox::backdrop{background:#082b27a8}.dialogbox h2{margin:0;font-size:20px}.dialogbox header{margin-bottom:16px}
+.dialogbox img{max-height:42vh;width:100%;object-fit:contain;background:#162926;border-radius:12px}
+.dialogbox input[type=checkbox]{width:21px;min-height:21px;accent-color:var(--brand);flex-shrink:0}
+.dialogbox label.checkrow{display:flex;align-items:center;padding:8px 0}
+.denoms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.dialogbox .denoms input{padding:7px}.dialogbox summary{padding:10px 0;cursor:pointer;font-weight:650}
+.statusline{border-radius:12px;font-size:14px;padding:12px;background:#e4efe6}
+.statusline.fault{background:#fff0dc;color:#883714}
+#tab-content,.counter-main{grid-template-columns:minmax(0,1fr)}
+.counter-main{max-width:1160px;padding:20px clamp(12px,3vw,38px) 100px}
+.shiftline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shiftline>div:first-child{flex:1;min-width:150px}
+.shiftline .btn,.actions .btn{width:auto}.sheet{max-height:95dvh;overflow:auto}
+@media(min-width:760px){.deck{grid-template-columns:minmax(0,1.65fr) minmax(295px,1fr)}.receipt{position:sticky;top:82px;max-height:calc(100dvh - 112px);overflow:auto}.dashboard{display:grid;gap:14px;grid-template-columns:1.3fr 1fr;align-items:stretch}.dashboard .kpis{align-content:stretch}.dashboard .kpi{display:grid;align-content:center}}
+@media(max-width:1050px){body.has-nav .dashboard{grid-template-columns:1fr}}
+@media(max-width:899px){body.has-nav .receipt{max-height:none;position:static}}
+@media(max-width:759px){.mobilecart{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:white;box-shadow:0 6px 30px #10262245;z-index:6}
+body.has-nav .mobilecart{bottom:calc(73px + env(safe-area-inset-bottom))}
+body.has-nav #tab-content:has(.deck){padding-bottom:98px}
+.tool{flex-direction:column;font-size:12px;padding:11px 3px}.actions{gap:6px}.keys{gap:5px}.keys button{font-size:13px;padding:6px 9px}
+.kpi{padding:13px}.kpi .v{font-size:23px}.bar b{font-size:18px}.bar{padding-inline:12px}.bar span{font-size:12px}
+.bar button{font-size:12px;padding:6px}.ordergrid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt{scroll-margin-top:8px}.bar button[data-act=install]{display:none}}
+@media(max-width:374px){.stepper input{width:34px}.product{padding:7px}.stepper{gap:1px}.ordergrid{gap:5px}.brandmark{display:none}.kpi .v{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="offbar" role="status">You are offline. Showing saved data. Sales are kept on this phone and sync when you are back online.</div>
+<div id="app"></div>
+<script>
+{
+const demoMenu=['Masala chai','Ginger chai','Irani chai','Black tea','Filter coffee','Badam milk','Osmania biscuits','Bun maska','Samosa','Veg puff'].map((name,i)=>({id:i+1,name,price:[15,20,15,10,30,40,10,30,20,25][i],active:true}));
+const sample=new Map([['t','demo'],['r','owner'],['n','Demo']]);
+const localStorage={getItem:k=>sample.get(k)||null,setItem:(k,v)=>sample.set(k,v),removeItem:k=>sample.delete(k)};
+const rows=[], bills=[];
+let sampleShift=true;
+const minutesAgo=m=>new Date(Date.now()-m*60000).toISOString();
+async function api(path,o={}){
+  if(path==='/menu'&&!o.method)return demoMenu;
+  if(path==='/sales/batch'){
+    const results=o.json.sales.map(x=>{
+      if(!rows.some(line=>line.client_id===x.client_id))rows.push({...x,worker:st.role==='worker'?'Arjun':'Owner',item:x.item_name});
+      return {status:'ok',client_id:x.client_id};
+    });
+    return {results};
+  }
+  if(path==='/sales/undo-last'){
+    if(!rows.length)throw Error('No new demo sale to undo');
+    rows.pop();return {};
+  }
+  if(path==='/expenses'){bills.push({...o.json,at:minutesAgo(0)});return {};}
+  if(path==='/expenses?days=30')return [...bills.slice().reverse(),{category:'Milk',amount:620},{category:'Sugar',amount:240}];
+  if(path==='/clock-out'){sampleShift=false;return {hours:4,earned:320};}
+  if(path==='/clock-in'){sampleShift=true;return {};}
+  const own=rows.filter(x=>x.worker==='Arjun');
+  const added=own.reduce((n,x)=>n+x.amount,0);
+  const pieces=own.reduce((n,x)=>n+x.qty,0);
+  const cash=1150+rows.filter(x=>x.payment_mode==='cash').reduce((a,x)=>a+x.amount,0);
+  const upi=2170+rows.filter(x=>x.payment_mode==='upi').reduce((a,x)=>a+x.amount,0);
+  const sales=cash+upi,expenses=860+bills.reduce((a,b)=>a+b.amount,0),salary=720,profit=sales-expenses-salary;
+  const qty=184+rows.reduce((a,x)=>a+x.qty,0);
+  const workers=[{name:'Kavya',hours:5,sales:1930,qty:108,status:'ok',on_shift:true},{name:'Arjun',hours:4,sales:1390+added,qty:76+pieces,status:'ok',on_shift:true}];
+  const base=[['Masala chai',3,45],['Bun maska',1,30],['Filter coffee',2,60],['Samosa',4,80],['Ginger chai',2,40]].map(([item,qty,amount],i)=>({item,qty,amount,worker:workers[i%2].name,payment_mode:i%2?'cash':'upi',sold_at:minutesAgo(3+7*i)}));
+  const pace=[0,155,387,852,1264,1455,1635,2027,2255,2485,2852,sales].map((today,i)=>({hour:6+i,today,typical:i*255}));
+  if(path==='/analytics/home')return {weekday:'Saturday',daily_target:5000,total_sales:sales,profit_today:profit,total_expenses:expenses,salary_today:salary,cash_sales:cash,upi_sales:upi,total_qty:qty,orders:97+rows.length,workers,on_shift:workers,alerts:[],last5_sales:[...rows.slice().reverse(),...base].slice(0,5),best_seller:'Masala chai',headline:inr(Math.max(0,5000-sales))+' to reach the daily target.',now_hour:17,pace,ahead:sales-2805,typical_now:2805};
+  if(path.startsWith('/analytics/overview')){
+    const days=Number(path.split('=')[1]);
+    const daily=Array.from({length:days},(_,i)=>({date:new Date(Date.now()+19800000-(days-i-1)*86400000).toISOString().slice(0,10),sales:i===days-1?sales:2300+(i*631)%1700,expenses:i===days-1?expenses:860,salary})).map(d=>({...d,profit:d.sales-d.salary-d.expenses}));
+    const sum=daily.reduce((a,x)=>a+x.sales,0);
+    const by_item=demoMenu.map((m,i)=>({item:m.name,qty:[60,17,20,17,10,5,14,10,21,10][i]*days,amount:0}));rows.forEach(x=>by_item[x.item_id-1].qty+=x.qty);by_item.forEach((x,i)=>x.amount=demoMenu[i].price*x.qty);
+    const spent=expenses+860*(days-1);
+    const by_hour=[7,8,9,10,11,12,13,14,15,16,17].map((hour,i)=>({hour,label:hour<12?hour+'am':(hour===12?12:hour-12)+'pm',qty:[8,22,30,28,15,11,9,16,14,18,13][i]*days+(i===10?qty-184:0)}));
+    return {days,daily,totals:{sales:sum,profit:sum-spent-days*salary,expenses:spent,salary:salary*days,qty:qty+(days-1)*184},change:{},by_hour,by_item,by_weekday:[],by_worker:workers.map(w=>({worker:w.name,amount:w.sales,hours:w.hours})),payments:{cash:cash+(days-1)*1150,upi:sum-cash-(days-1)*1150},insights:['Sample figures for exploring reports.']};
+  }
+  if(path==='/salary/today')return {workers:workers.map(w=>({...w,worker:w.name,rate:80,earned:w.hours*80})),total_payout:720};
+  if(path==='/me/salary/today')return {hours:4,earned:320,on_shift:sampleShift};
+  if(path==='/me/sales/today')return {total_amount:1390+added,total_qty:76+pieces};
+  if(path==='/me/photo-status')return {due:false,minutes_left:35};
+  if(path.startsWith('/photos'))return [];
+  if(path==='/workers'&&!o.method)return workers.map((w,i)=>({...w,id:i+1,username:w.name.toLowerCase(),hourly_rate:80,active:true}));
+  if(path==='/settings/target'&&!o.method)return {daily_target:5000};
+  if(path==='/settings/shop'&&!o.method)return {configured:false};
+  throw Error('This action is disabled in the demo.');
+}
+function switchRole(){
+  if(hasItems()||held){toast('Clear the active and held orders before switching.',true);return;}
+  resetCounter();st.tab='home';st.role=st.role==='owner'?'worker':'owner';start();
+}
+
+const app = document.getElementById('app');
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const inr0 = n => (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n || 0)).toLocaleString('en-IN');
+const kfmt = n => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
+const fmtT = iso => new Date(iso).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'});
+const h12 = h => ((h % 12) || 12) + (h < 12 ? 'a' : 'p');
+const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ' + (m % 60) + ' m ago'; };
+const dl = v => v == null ? '' : `<span class="delta ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v}%</span>`;
+const initials = n => String(n).trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
+const st = {token: localStorage.getItem('t'), role: localStorage.getItem('r'), name: localStorage.getItem('n') || '', pay: 'cash', days: 7, tab: 'home', counts: {}};
+let timer = null, busy = false, loadSeq = 0, deferredInstall = null;
+const blobCache = {};
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+// ---------- saved copies of the last answers (instant screens, works offline) ----------
+const cacheGet = p => { try { const v = JSON.parse(localStorage.getItem('cc:' + p)); return v ? v.d : null; } catch { return null; } };
+const cacheSet = (p, d) => { try { localStorage.setItem('cc:' + p, JSON.stringify({t: Date.now(), d})); } catch {} };
+const cacheClear = () => Object.keys(localStorage).filter(k => k.startsWith('cc:')).forEach(k => localStorage.removeItem(k));
+const cacheOnly = async p => { const c = cacheGet(p); if (c == null) throw new Error('nocache'); return c; };
+function setOffline(b) { document.body.classList.toggle('is-offline', !!b); }
+
+
+function logout(force) {
+  if(!force && syncing){toast('Wait for sales to finish syncing.',true);return;}
+  if(!force && (held||hasItems()) && !confirm('Log out and clear unsaved tickets?'))return;
+  const n = qLoad().length;
+  if(!force && n && !confirm('Pending sales will stay on this device until you sign in again. Log out?'))return;
+  ['t', 'r', 'n'].concat(n ? [] : [Q_KEY, 'q_user','chai_login']).forEach(k => localStorage.removeItem(k));
+  resetCounter();
+  Object.keys(blobCache).forEach(k=>{URL.revokeObjectURL(blobCache[k]);delete blobCache[k];});
+  cacheClear();
+  st.token = st.role = null; st.tab='home'; ++loadSeq;
+  document.body.classList.remove('has-nav');
+  showLogin();
+}
+
+// ---------- offline sales queue ----------
+const Q_KEY = 'chai_offline_q';
+const qLoad = () => { try { return JSON.parse(localStorage.getItem(Q_KEY) || '[]'); } catch { return []; } };
+const qSave = q => localStorage.setItem(Q_KEY, JSON.stringify(q));
+let syncing = false;
+
+async function syncOffline() {
+  if (syncing || !st.token || !qLoad().length) return;
+  const batch=qLoad().filter(x=>!x.issue).slice(0,100);
+  if(!batch.length)return;
+  const session=st.token;
+  syncing=true;
+  try {
+    const r=await api('/sales/batch',{method:'POST',json:{sales:batch}});
+    if(st.token!==session)return;
+    const results=new Map((r.results||[]).map(x=>[x.client_id,x]));
+    const next=qLoad().flatMap(x=>{
+      const reply=results.get(x.client_id);
+      if(!reply)return [x];
+      if(['ok','duplicate'].includes(reply.status))return [];
+      return [{...x,issue:reply.detail||'Rejected by server'}];
+    });
+    qSave(next);
+    if(next.some(x=>x.issue))toast('Review rejected sales on this device.',true);
+    if(batch.some(x=>results.has(x.client_id)) && next.some(x=>!x.issue))setTimeout(syncOffline,400);
+    render({fresh:true,quiet:true});
+  } catch { /* Keep every line until a server response confirms delivery. */ }
+  finally {syncing=false;}
+}
+
+function sellItems(lines) {
+  const sold_at = new Date().toISOString();
+  const entries = lines.map(x => ({
+    item_id: x.item_id, qty: x.qty, payment_mode: st.pay,
+    client_id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    sold_at, item_name: x.name, price: x.price, amount: x.price * x.qty
+  }));
+  const q = qLoad();
+  localStorage.setItem('q_user', st.name);
+  qSave([...q, ...entries]);
+  const count = lines.reduce((total, x) => total + x.qty, 0);
+  const amount = lines.reduce((total, x) => total + x.price * x.qty, 0);
+  toast(`${count} item${count === 1 ? '' : 's'} added · ${inr(amount)}`);
+  render({quiet:true});
+  syncOffline();                        // in the background
+}
+
+async function undoSale() {
+  if(syncing||qLoad().length)throw Error('Review pending items before undoing a saved line.');
+  if(!confirm('Remove your last saved sale line? A multi-item order may contain several lines.'))return;
+  await api('/sales/undo-last',{method:'POST'});
+  recent=null;toast('Last sale line removed');return render({fresh:true});
+}
+
+// ---------- login ----------
+function showLogin(){location.reload();}
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const bar = title => `<div class="bar"><b>${title || '<i class="brandmark">'+icon('cup')+'</i> Chai Shop'}</b><span>${deferredInstall ? '<button data-act="install">Install app</button>' : ''}${esc(st.name)}<button onclick="switchRole()">${st.role==='owner'?'Worker view':'Owner view'}</button></span></div>`;
+const installHint = () => true ? '' : (deferredInstall
+  ? `<div class="alert"><b>Install this as an app</b><span class="mini">Opens full screen with its own icon, and works offline.</span><button class="btn gold" data-act="install">Install app</button></div>`
+  : (isIOS ? `<div class="alert"><b>Install this as an app</b><span class="mini">Tap the Share button, then “Add to Home Screen”.</span></div>` : ''));
+
+// ---------- GPS: best of 3 readings ----------
+function getPos(){throw Error('Location is disabled in demo.')}
+async function submitPhoto(){throw Error('Camera disabled in demo.');}
+function apiBlobUrl(){return Promise.reject();}
+
+function bars(items, peak) {
+  const max = Math.max(1, ...items.map(i => i.v));
+  return `<div class="chart">${items.map(i => `<div class="col ${i.k === peak ? 'peak' : ''}"><span>${i.top}</span>
+    <i style="height:${Math.round(i.v / max * 70)}%"></i><span>${i.l}</span></div>`).join('')}</div>`;
+}
+function ring(pct) {
+  const r = 34, C = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct}% of today's target"><circle class="rg-bg" cx="42" cy="42" r="${r}"/>
+    <circle class="rg-fg" cx="42" cy="42" r="${r}" stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 42 42)"/>
+    <text class="rg-t" x="42" y="44" text-anchor="middle">${pct}%</text><text class="rg-s" x="42" y="57" text-anchor="middle">of target</text></svg>`;
+}
+function paceChart(h) {
+  const pts = h.pace || [], nowH = h.now_hour;
+  let lo = nowH, hi = nowH;
+  pts.forEach(p => { if ((p.today || 0) > 0 || (p.typical || 0) > 0) { lo = Math.min(lo, p.hour); hi = Math.max(hi, p.hour); } });
+  if (hi - lo < 3) { lo = Math.max(0, hi - 3); hi = Math.min(23, lo + 4); }
+  const seg = pts.filter(p => p.hour >= lo && p.hour <= hi);
+  const W = 640, H = 170, pl = 10, pr = 10, pt = 12, pb = 24;
+  const mx = Math.max(1, ...seg.map(p => Math.max(p.today || 0, p.typical || 0)));
+  const x = i => pl + i * (W - pl - pr) / Math.max(1, seg.length - 1);
+  const y = v => pt + (1 - v / mx) * (H - pt - pb);
+  const tod = seg.map((p, i) => ({p, i})).filter(o => o.p.today != null);
+  const line = tod.map(o => `${x(o.i)},${y(o.p.today)}`).join(' ');
+  const area = tod.length ? `M${x(0)},${y(0)} L${line.replace(/ /g, ' L')} L${x(tod[tod.length - 1].i)},${y(0)} Z` : '';
+  const last = tod[tod.length - 1];
+  const hasData = pts.some(p => (p.today || 0) > 0 || (p.typical || 0) > 0);
+  const labels = [0, Math.floor((seg.length - 1) / 2), seg.length - 1].filter((v, i, a) => a.indexOf(v) === i)
+    .map(i => `<text class="pc-t" x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === seg.length - 1 ? 'end' : 'middle'}">${h12(seg[i].hour)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales so far today compared with a usual ${esc(h.weekday)}">
+    <line class="pc-grid" x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}"/><line class="pc-grid" x1="${pl}" x2="${W - pr}" y1="${y(mx / 2)}" y2="${y(mx / 2)}"/>
+    <polyline class="pc-typ" points="${seg.map((p, i) => x(i) + ',' + y(p.typical)).join(' ')}"/>
+    ${area ? `<path class="pc-area" d="${area}"/><polyline class="pc-line" points="${line}"/><circle class="pc-dot" cx="${x(last.i)}" cy="${y(last.p.today)}" r="5"/>` : ''}
+    ${labels}${hasData ? '' : `<text class="pc-t" x="${W / 2}" y="${H / 2}" text-anchor="middle">Sales will appear here as they come in</text>`}</svg>`;
+}
+
+// ============ WORKER ============
+// The order stays in memory during polling. Only a confirmed sale enters the existing queue.
+const glyphs = {
+  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+  sales:'M3 19V7m0 12h18M6 14l5-5 4 3 6-8m-5 0h5v5',
+  team:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6m2 4q4 1 4 6',
+  analysis:'M4 20V9h4v11zm6 0V4h4v16zm6 0v-6h4v6z',
+  settings:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 4h4v4H9zm6 6h4v4h-4zm-9 6h4v4H6z',
+  cup:'M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zm14 1h2a3 3 0 0 1 0 6h-2M7 6V3m5 3V3',
+  star:'m12 3 2.8 5.8 6.2 1-4.5 4.4 1.1 6.2L12 17.5l-5.6 2.9 1.1-6.2L3 9.8l6.2-1Z',
+  cash:'M3 5h18v14H3zm12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 12h.1m11.9 0h.1',
+  bill:'M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 4h4',
+  stock:'M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7 5l9 5',
+  tasks:'M4 12l5 5L20 5M20 12v9H3V4h11'
+};
+function icon(key){
+  return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${glyphs[key]}"/></svg>`;
+}
+const dayIST=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+function localKey(key){return 'chai.ui:'+JSON.stringify([st.role,localStorage.getItem('chai_login') || st.name,key]);}
+function pref(key,other){
+  try{return JSON.parse(localStorage.getItem(localKey(key)) || 'null') ?? other;}catch{return other;}
+}
+function savePref(key,value){
+  try{localStorage.setItem(localKey(key),JSON.stringify(value));return true;}
+  catch{toast('Could not save on this device.',true);return false;}
+}
+function blankTicket(){return {qty:{},prices:{},pay:'cash',given:'',search:'',pinned:false};}
+let ticket=blankTicket(), held=null, recent=null, currentMenu=[], shiftReady=false, ownerStats=null;
+const hasItems=()=>Object.keys(ticket.qty).length>0;
+function resetCounter(){
+  ticket=blankTicket(); held=recent=ownerStats=null; currentMenu=[]; shiftReady=false;
+  document.querySelector('dialog[open]')?.close();
+}
+function orderLines(){
+  return currentMenu.filter(m=>ticket.qty[m.id]).map(m=>({item_id:m.id,name:m.name,price:m.price,qty:ticket.qty[m.id]}));
+}
+function orderTotal(lines){return lines.reduce((a,m)=>a+Math.round(m.price*m.qty*100),0);}
+function orderValid(lines){return lines.length===Object.keys(ticket.qty).length && lines.every(m=>m.price===ticket.prices[m.item_id]);}
+function cartNotice(){
+  const q=qLoad(), failed=q.filter(x=>x.issue);
+  if(!q.length)return '';
+  return `<div class="statusline between ${failed.length?'fault':''}">
+    <span>${q.length} sale lines on this device · ${failed.length?'Check rejected items':'Awaiting sync'}</span>
+    <button type="button" class="quiet" data-ui="queue">Review</button></div>`;
+}
+function cardRow(m,stars){
+  const pinned=stars.includes(m.id), name=esc(m.name);
+  return `<div class="product" data-product="${m.id}">
+    <div class="inline"><button class="name" data-add="${m.id}" aria-label="Add ${name}">${name}<span class="price">${inr(m.price)}</span></button>
+    <button class="pin" data-pin="${m.id}" aria-label="Favourite ${name}" aria-pressed="${pinned}">${icon('star')}</button></div>
+    <div class="stepper"><button data-minus="${m.id}" aria-label="Remove one ${name}">−</button>
+    <input type="number" inputmode="numeric" min="0" max="100" step="1" value="${ticket.qty[m.id]||0}" data-count="${m.id}" aria-label="Quantity of ${name}">
+    <button data-add="${m.id}" aria-label="One more ${name}">+</button></div></div>`;
+}
+function counterHTML(menu,on){
+  if(!on)return cartNotice()+'<div class="statusline">Clock in to start taking orders.</div>';
+  const stars=pref('pins',[]);
+  return `<div class="between"><div><div class="eyebrow">Counter</div><h1 class="pagetitle">New order</h1></div>
+    <div class="keys"><button data-ui="repeat">Repeat last</button><button data-ui="hold">Hold order</button></div></div>
+    ${cartNotice()}
+    <div class="deck"><div class="tools">
+    <div class="inline"><input id="lookup" type="search" placeholder="Find a menu item" aria-label="Find a menu item" value="${esc(ticket.search)}">
+    <button class="paychip" data-ui="pinned" title="Favourites only" aria-label="Favourites only" aria-pressed="${ticket.pinned}">${icon('star')}</button></div>
+    <div class="ordergrid">${menu.map(m=>cardRow(m,stars)).join('')}</div>
+    <p id="empty-menu" class="sub" hidden></p></div>
+    <section class="card receipt" id="ticket"><div class="between"><h2 style="margin:0">Current order</h2><button class="quiet" data-ui="clear">Clear</button></div>
+      <div id="lines"></div><div class="between"><b>Total</b><b class="big" id="bill-total"></b></div>
+      <div class="checkout"><div class="seg"><button data-ui="cash">Cash</button><button data-ui="upi">UPI</button></div>
+      <div id="tender" class="tools"><label>Cash received (optional)<input id="received" inputmode="decimal" placeholder="Exact cash" value="${esc(ticket.given)}"></label>
+      <div class="keys" id="quick-cash"></div><output id="changeout" aria-live="polite"></output></div>
+      <small class="mini" id="upi-note">Verify the UPI payment in your account before recording.</small>
+      <button class="btn new-order" data-ui="record">Record sale</button>
+      <button class="quiet" data-act="undo">Undo last sale line</button></div>
+    </section></div><button class="btn mobilecart" data-ui="review" hidden></button>`;
+}
+function mountCounter(menu,on){
+  currentMenu=menu;shiftReady=on;
+  if(!on)return;
+  updateOrder();
+}
+function updateOrder(editing){
+  const find=s=>app.querySelector(s);
+  if(!find('#ticket'))return;
+  const stars=pref('pins',[]),lines=orderLines(),total=orderTotal(lines),qty=lines.reduce((a,x)=>a+x.qty,0);
+  let visible=0;
+  for(const m of currentMenu){
+    const el=find('[data-product="'+m.id+'"]');
+    if(!el)continue;
+    const n=ticket.qty[m.id]||0, pinned=stars.includes(m.id);
+    el.hidden=(ticket.pinned && !pinned)||!m.name.toLowerCase().includes(ticket.search.trim().toLowerCase());
+    if(!el.hidden)visible++;
+    el.classList.toggle('picked',n>0);
+    const input=el.querySelector('input');
+    if(input!==editing)input.value=n;
+    el.querySelector('[data-minus]').disabled=!n;
+    el.querySelectorAll('[data-add]').forEach(b=>b.disabled=n>=100);
+    el.querySelector('[data-pin]').setAttribute('aria-pressed',String(pinned));
+  }
+  find('#empty-menu').hidden=!!visible;
+  find('#empty-menu').textContent=!currentMenu.length?'Add menu items in Settings first.':ticket.pinned?'No matching favourites. Turn off the star filter to see everything.':'No matching items. Try a shorter name.';
+  find('[data-ui=pinned]').setAttribute('aria-pressed',String(ticket.pinned));
+  find('[data-ui=repeat]').disabled=!recent||hasItems();
+  find('[data-ui=hold]').textContent=held?(hasItems()?'Swap orders':'Resume order'):'Hold order';
+  find('[data-ui=hold]').disabled=!held&&!hasItems();
+  find('[data-ui=clear]').disabled=!hasItems();
+  find('#lines').innerHTML=(orderValid(lines)?'':'<p class="bad-t">Menu changed. Clear and rebuild this ticket to use current prices.</p>')+
+    (lines.map(m=>`<div class="lineitem"><span>${m.qty} × ${esc(m.name)}</span><b>${inr(m.price*m.qty)}</b>
+      <button aria-label="Remove ${esc(m.name)}" data-remove="${m.item_id}">✕</button></div>`).join('')||'<span class="mini">Tap a menu item to add it here.</span>');
+  find('#bill-total').textContent=inr(total/100);
+  for(const mode of ['cash','upi'])find('[data-ui='+mode+']').classList.toggle('on',ticket.pay===mode);
+  find('#tender').hidden=ticket.pay!=='cash'; find('#upi-note').hidden=ticket.pay==='cash';
+  find('#quick-cash').innerHTML='<button data-cash="">Exact</button>'+[20,50,100,200,500].filter(n=>n*100>=total).slice(0,3).map(n=>`<button data-cash="${n}">${inr(n)}</button>`).join('');
+  const change=changeDue(total);
+  const out=find('#changeout');
+  out.hidden=!qty;out.classList.toggle('short',!(change>=0));
+  out.textContent=!Number.isFinite(change)?'Enter a valid amount':change<0?'Still due '+inr(-change/100):'Change to return '+inr(change/100);
+  const save=find('[data-ui=record]');
+  save.disabled=!canRecord(lines);
+  save.textContent='Record '+ticket.pay.toUpperCase()+' · '+inr(total/100);
+  const jump=find('[data-ui=review]'); jump.innerHTML=`<span>${qty} ${qty===1?'item':'items'} · ${inr(total/100)}</span><span>Review →</span>`;
+  jump.hidden=!qty||find('#ticket').getBoundingClientRect().top<innerHeight*.75;
+}
+function changeDue(total){
+  if(ticket.pay!=='cash'||!ticket.given.trim())return 0;
+  return /^\d{1,8}(\.\d{1,2})?$/.test(ticket.given.trim())?Math.round(Number(ticket.given)*100)-total:NaN;
+}
+function canRecord(lines){
+  return shiftReady && lines.length>0 && orderValid(lines) && changeDue(orderTotal(lines))>=0;
+}
+function putItem(id,n){
+  const m=currentMenu.find(x=>x.id===id);
+  if(!m||!Number.isInteger(n)||n<0||n>100)return;
+  if(n){ticket.qty[id]=n;ticket.prices[id]??=m.price;}
+  else{delete ticket.qty[id];delete ticket.prices[id];}
+}
+function fillDraft(){
+  app.querySelector('#lookup').value=ticket.search;
+  app.querySelector('#received').value=ticket.given;
+  updateOrder();
+}
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='lookup')ticket.search=t.value;
+  else if(t.id==='received')ticket.given=t.value;
+  else if(t.dataset.count){
+    const n=Number(t.value);
+    if(!Number.isInteger(n)||n<0||n>100||t.validity.badInput){t.value=ticket.qty[t.dataset.count]||0;toast('Use a whole quantity from 0 to 100.',true);}
+    else putItem(+t.dataset.count,n);
+  }else return;
+  updateOrder(t);
+});
+function updateJump(){
+  const btn=app.querySelector('[data-ui=review]');
+  if(btn)btn.hidden=!hasItems()||app.querySelector('#ticket').getBoundingClientRect().top<innerHeight*.75;
+}
+window.addEventListener('scroll',updateJump,{passive:true});
+window.addEventListener('resize',updateJump);
+function orderTap(b){
+  const a=b.dataset.ui;
+  if(b.dataset.add)putItem(+b.dataset.add,(ticket.qty[b.dataset.add]||0)+1);
+  else if(b.dataset.minus)putItem(+b.dataset.minus,(ticket.qty[b.dataset.minus]||0)-1);
+  else if(b.dataset.remove)putItem(+b.dataset.remove,0);
+  else if(b.dataset.pin){
+    const id=+b.dataset.pin, stars=pref('pins',[]);
+    savePref('pins',stars.includes(id)?stars.filter(x=>x!==id):[...stars,id]);
+  }else if(b.dataset.cash!==undefined){ticket.given=b.dataset.cash;return fillDraft();}
+  else if(a==='pinned')ticket.pinned=!ticket.pinned;
+  else if(a==='review'){app.querySelector('#ticket').scrollIntoView({block:'start'});return;}
+  else if(a==='cash'||a==='upi')ticket.pay=a;
+  else if(a==='clear'){
+    if(hasItems()&&confirm('Clear this unsaved order?')){ticket=blankTicket();fillDraft();}
+    return;
+  }else if(a==='hold'){
+    const old=held;held=hasItems()?ticket:null;ticket=old||blankTicket();
+    toast(old?'Order restored':'Order held until you leave this page');return fillDraft();
+  }else if(a==='repeat'&&recent&&!hasItems()){
+    ticket={...blankTicket(),qty:{...recent.qty},prices:{...recent.prices},pay:recent.pay};
+    return fillDraft();
+  }else if(a==='record'){
+    const lines=orderLines();
+    if(!canRecord(lines))return;
+    st.pay=ticket.pay;
+    sellItems(lines);
+    recent=ticket;ticket=blankTicket();fillDraft();
+    window.scrollTo(0,0);return;
+  }
+  updateOrder();
+}
+function dialogBox(title,html){
+  const dlg=document.createElement('dialog');
+  dlg.className='dialogbox';
+  dlg.setAttribute('aria-label',title);
+  dlg.innerHTML=`<header class="between"><h2>${esc(title)}</h2><button class="quiet" aria-label="Close">✕</button></header>${html}`;
+  dlg.querySelector('header button').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+  document.body.appendChild(dlg);dlg.showModal();
+  return dlg;
+}
+function queueBox(){
+  const q=qLoad();
+  const dlg=dialogBox('Sales on this device',`<p class="mini">Check the reason before retrying. Retrying keeps the original sale ID and time.</p>
+    ${q.map((x,i)=>`<div class="lineitem"><span>${x.qty} × ${esc(x.item_name)} · ${inr(x.amount)}<br><small>${esc(fmtT(x.sold_at))} · ${esc(x.issue||'Waiting to sync')}</small></span>
+    ${x.issue?`<button data-drop="${i}" aria-label="Discard rejected sale">✕</button>`:''}</div>`).join('')}
+    <button class="btn" id="retry" style="margin-top:12px">Retry sync</button>`);
+  dlg.querySelector('#retry').onclick=()=>{
+    if(syncing)return;
+    qSave(qLoad().map(({issue,...sale})=>sale));dlg.close();syncOffline();
+  };
+  dlg.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
+    const x=q[+b.dataset.drop];
+    if(!syncing && confirm('Discard this rejected entry from this device? This cannot be undone.')){
+      qSave(qLoad().filter(y=>y.client_id!==x.client_id));dlg.close();render({quiet:true});
+    }
+  });
+}
+function dailyTasks(){
+  const todo=['Check milk, tea, sugar and cups','Count opening float','Review staff clock-ins','Check the afternoon stock','Log purchases and bills','Sync all counters and count cash','Review clock-outs'];
+  const day=dayIST(), prior=pref('routine',{});
+  const dlg=dialogBox('Daily checklist',`<div class="between"><b id="done"></b><span class="mini">${day} IST · this browser</span></div>
+    ${todo.map((label,i)=>`<label class="checkrow"><input type="checkbox" ${prior.day===day&&prior.done?.includes(i)?'checked':''}>${label}</label>`).join('')}
+    <details><summary>Telegram reminder guide</summary>
+      <p class="sub">After bot deployment, send a command to your paired owner chat. Times are examples in IST. New schedules start off.</p>
+      <code>/reminders<br>/remind open 07:00<br>/remind mid 14:00<br>/remind close 20:30<br>/remind close off<br>/goal</code></details>`);
+  const update=save=>{
+    const done=[...dlg.querySelectorAll('input')].flatMap((el,i)=>el.checked?[i]:[]);
+    dlg.querySelector('#done').textContent=done.length+' of '+todo.length+' complete';
+    if(save&&!savePref('routine',{day,done}))dlg.querySelector('#done').textContent='Could not save';
+  };
+  update(false);dlg.onchange=()=>update(true);
+}
+function cashBox(){
+  const sales=ownerStats.cash_sales, day=dayIST();
+  const history=pref('counts',[]);
+  const dlg=dialogBox('Count the drawer',`<div class="statusline between"><b>Cash sales</b><b>${inr(sales)}</b></div>
+    <p class="sub">Expenses total ${inr(ownerStats.total_expenses)}. Enter only cash taken out of the drawer. Exclude UPI. Sync other phones first.</p>
+    <form><div class="grid2"><label>Opening float<input name="opening" value="0" type="number" min="0" step=".01" required inputmode="decimal"></label>
+      <label>Paid out<input name="paid" type="number" min="0" step=".01" required inputmode="decimal" placeholder="Enter 0 if none"></label></div>
+      <details><summary>Count notes and coins</summary><div class="denoms">
+      ${[500,200,100,50,20,10,5,2,1].map(n=>`<label>${inr(n)} ×<input inputmode="numeric" min="0" max="99999" type="number" step="1" data-note="${n}" placeholder="0"></label>`).join('')}</div></details>
+      <label>Cash counted<input name="actual" type="number" min="0" step=".01" inputmode="decimal" required></label>
+      <output class="resultbox" aria-live="polite"></output>
+      <span class="mini">Saves the latest 31 counts in this browser only.</span>
+      <button class="btn" type="submit">Save count</button>
+    </form><details><summary>Previous counts</summary>${history.map(x=>`<p class="mini">${esc(x.at)} · Counted ${inr(x.actual)} · Difference ${inr(x.diff)}</p>`).join('')||'No counts yet.'}</details>`);
+  const f=dlg.querySelector('form'),out=f.querySelector('output');
+  const update=()=>{
+    const {opening,paid,actual}=f.elements;
+    const expected=Math.round(sales*100)+Math.round(opening.valueAsNumber*100)-Math.round(paid.valueAsNumber*100);
+    const diff=Math.round(actual.valueAsNumber*100)-expected;
+    out.classList.toggle('short',Number.isFinite(diff)&&diff!==0);
+    out.textContent=!Number.isFinite(expected)?'Enter float and paid out':'Expected '+inr(expected/100)+(Number.isFinite(diff)?(diff===0?' · Balanced':' · '+(diff>0?'Over ':'Short ')+inr(Math.abs(diff)/100)):'');
+    return {actual:actual.valueAsNumber,expected:expected/100,diff:diff/100,at:new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})};
+  };
+  f.oninput=e=>{
+    if(e.target.dataset.note)f.elements.actual.value=[...f.querySelectorAll('[data-note]')].reduce((sum,i)=>sum+Number(i.value)*Number(i.dataset.note),0);
+    if(e.target===f.elements.actual)f.querySelectorAll('[data-note]').forEach(i=>i.value='');
+    update();
+  };
+  update();
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    if(qLoad().length){out.textContent='Sync pending sales before counting.';return;}
+    const snapshot=update();
+    if(!Number.isFinite(snapshot.diff)){out.textContent='Check the amounts entered.';return;}
+    const btn=f.querySelector('button');btn.disabled=true;
+    try {
+      const latest=await api('/analytics/home',{requireOnline:true});
+      if(!dlg.open)return;
+      if(latest.cash_sales!==sales||dayIST()!==day||qLoad().length){
+        out.textContent='Sales changed. Refresh Home and reopen the count.';return;
+      }
+      if(savePref('counts',[snapshot,...pref('counts',[])].slice(0,31))){dlg.close();toast('Drawer count saved on this device.');}
+      else out.textContent='Could not save this count.';
+    }catch{out.textContent='Reconnect to confirm the current sales total.';}
+    finally{btn.disabled=false;}
+  };
+}
+function quickExpense(){
+  const dlg=dialogBox('Record expense',`<form>
+    <div class="keys">${['Milk','Tea powder','Sugar','Cups','Gas','Snacks'].map(x=>`<button type="button">${x}</button>`).join('')}</div>
+    <label>Category<input name="category" required maxlength="40"></label>
+    <label>Amount (₹)<input name="amount" type="number" min=".01" step=".01" inputmode="decimal" required></label>
+    <label>Supplier or bill number<input name="note" maxlength="200"></label>
+    <small class="mini">This will be included in today’s shop expenses.</small>
+    <button type="submit" class="btn">Record expense</button><output role="alert"></output></form>`);
+  const f=dlg.querySelector('form'), submit=f.querySelector('[type=submit]');
+  f.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{f.elements.category.value=b.textContent;f.elements.amount.focus();});
+  f.onsubmit=async e=>{
+    e.preventDefault();if(submit.disabled)return;
+    const category=f.elements.category.value.trim(),amount=f.elements.amount.valueAsNumber,note=f.elements.note.value.trim();
+    if(!category||!confirm('Record '+inr(amount)+' for '+category+'?'))return;
+    submit.disabled=true;
+    try{await api('/expenses',{method:'POST',json:{category,amount,note:note||null}});dlg.close();toast('Expense recorded');render({fresh:true});}
+    catch{f.querySelector('output').textContent='Could not confirm. Check Expenses before retrying to avoid duplicates.';}
+  };
+}
+function stockBox(){
+  const initial=[['Milk','L',3],['Tea powder','kg',0.5],['Sugar','kg',1],['Cups','pcs',100]];
+  let items=pref('stock',initial.map(([name,unit,min])=>({name,unit,min,qty:null})));
+  const dlg=dialogBox('Stock & shopping',`<p class="sub">Enter the amount left after a delivery or count. Only this browser stores these figures. Sales and purchases do not change them.</p>
+    <div id="stocks" class="tools"></div>
+    <details><summary>Add a new item</summary><form id="newitem"><label>Name<input name="label" maxlength="36" required></label>
+    <label>Unit<input name="unit" maxlength="10" placeholder="kg, L or pcs" required></label><button class="btn">Add item</button></form></details>
+    <label>Shopping list<textarea readonly rows="4" style="padding:12px;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px"></textarea></label>
+    <button class="btn" id="save-stock" style="margin-top:12px">Save stock levels</button><output role="status"></output>`);
+  const output=dlg.querySelector('output');
+  const paint=()=>{
+    dlg.querySelector('#stocks').innerHTML=items.map((x,i)=>`<div data-stock="${i}"><b>${esc(x.name)} · ${esc(x.unit)}</b>
+      <div class="grid2"><label>On hand<input type="number" min="0" max="9999999" step="${x.unit==='pcs'?1:0.001}" placeholder="Uncounted" value="${x.qty??''}"></label>
+      <label>Alert at<input type="number" required min="0" max="9999999" step="${x.unit==='pcs'?1:0.001}" value="${x.min}"></label></div></div>`).join('');
+    list();
+  };
+  function list(){
+    const low=items.filter(x=>x.qty!=null&&x.qty<=x.min);
+    dlg.querySelector('textarea').value=low.map(x=>x.name+' · '+x.qty+' '+x.unit+' left').join('\n')||'No counted items below the alert level.';
+  }
+  function collect(){
+    const inputs=[...dlg.querySelectorAll('#stocks input')];
+    const invalid=inputs.find(el=>!el.checkValidity());
+    if(invalid){invalid.reportValidity();return false;}
+    items=items.map((x,i)=>({...x,qty:inputs[i*2].value===''?null:inputs[i*2].valueAsNumber,min:inputs[i*2+1].valueAsNumber}));
+    list();return true;
+  }
+  paint();
+  dlg.querySelector('#stocks').onchange=collect;
+  dlg.querySelector('#newitem').onsubmit=e=>{
+    e.preventDefault();if(!collect())return;
+    const f=e.target, name=f.elements.label.value.trim(),unit=f.elements.unit.value.trim();
+    if(!name||!unit||items.some(x=>x.name.toLowerCase()===name.toLowerCase())){output.textContent='Enter a unique item and a unit.';return;}
+    items.push({name,unit,qty:null,min:0});f.reset();paint();output.textContent='Added. Save stock levels when done.';
+  };
+  dlg.querySelector('#save-stock').onclick=()=>{
+    if(collect()&&savePref('stock',items)){dlg.close();toast('Stock saved in this browser.');}
+  };
+}
+async function downloadReport(){
+  const data=await api('/analytics/overview?days='+st.days,{requireOnline:true});
+  if(!data.daily?.length)throw Error('No daily report available.');
+  const rows=data.daily.map(d=>{
+    if(!/^\d{4}-\d\d-\d\d$/.test(d.date))throw Error('Invalid report date');
+    const values=[d.qty,d.sales,d.expenses,d.salary,d.profit];
+    if(!values.every(Number.isFinite))throw Error('Incomplete totals');
+    return [d.date,...values].join(',');
+  });
+  const file=new Blob(['Date,Items,Sales INR,Expenses INR,Pay INR,Profit INR\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(file);
+  link.download='Chai-'+data.daily[0].date+'-to-'+data.daily.at(-1).date+'.csv';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+
+function ownerTools(){
+  return `<div class="between"><div><div class="eyebrow">${dayIST()} · IST</div><h1 class="pagetitle">Shop overview</h1></div>
+    <button class="quiet" data-ui="refresh">Refresh</button></div>
+    <div class="actions"><button class="tool" data-tab="counter">${icon('cup')}New sale</button><button class="tool" data-ui="expense">${icon('bill')}Expense</button>
+    <button class="tool" data-ui="drawer">${icon('cash')}Count cash</button><button class="tool" data-ui="routine">${icon('tasks')}Checklist</button><button class="tool" data-ui="stock">${icon('stock')}Stock</button></div>${cartNotice()}`;
+}
+function workerDesk({sal,mine,menu,ps}){
+  const on=sal.on_shift;
+  const next=ps.due?'Photo due now':'Next photo in '+(ps.minutes_left??0)+' min';
+  return bar()+`<main class="counter-main">
+    <section class="card shiftline">
+      <div><div class="eyebrow">${on?'On shift · '+next:'Off shift'}</div>
+      <b>${sal.hours} h · ${inr(sal.earned)} earned</b><div class="mini">Sales today ${inr(mine.total_amount)} · ${mine.total_qty} items confirmed</div></div>
+      <button class="quiet" aria-label="Switch between front and back camera" data-act="lens">${st.front?'Front camera':'Back camera'}</button>
+      ${on?`<button class="btn ${ps.due?'gold':''}" data-act="photo">Take photo</button><button class="quiet" data-act="out">Clock out</button>`:
+      '<button class="btn gold" data-act="in">Clock in with photo</button>'}
+    </section>${counterHTML(menu,on)}${installHint()}</main>`;
+}
+
+async function workerData(get) {
+  const [sal, mine, menu, ps] = await Promise.all([get('/me/salary/today'), get('/me/sales/today'), get('/menu'), get('/me/photo-status')]);
+  return {sal, mine, menu, ps};
+}
+
+async function renderWorker(opt = {}) {
+  document.body.classList.remove('has-nav');
+  const seq = ++loadSeq;
+  const paint = data => {
+    const html=workerDesk(data);
+    if (seq === loadSeq && app.dataset.h !== html) { const y = window.scrollY; app.innerHTML = html; app.dataset.h = html; mountCounter(data.menu,data.sal.on_shift);window.scrollTo(0, y); } };
+  let painted = false;
+  if (!opt.fresh) { try { paint(await workerData(cacheOnly)); painted = true; } catch {} }
+  if (!painted && !opt.quiet) { delete app.dataset.h; app.innerHTML = bar() + '<main><div class="sk"></div><div class="sk tall"></div></main>'; }
+  try { paint(await workerData(api)); }
+  catch (x) { if(seq===loadSeq && !painted && !opt.quiet) app.innerHTML=bar()+'<main><section class="card"><p>'+esc(x.message)+'</p><button class="btn" data-ui="refresh">Try again</button></section></main>'; }
+}
+
+// ============ OWNER ============
+function ownerNav() {
+  const tabs = [{id:'home',label:'Home'},{id:'counter',label:'Sell'},{id:'sales',label:'Sales'},{id:'team',label:'Team'},{id:'analysis',label:'Reports'},{id:'settings',label:'Settings'}];
+  return `<nav class="nav" aria-label="Main">${tabs.map(t => `<button data-tab="${t.id}" class="${st.tab === t.id ? 'on' : ''}"><span class="ni">${icon(t.id==='counter'?'cup':t.id)}</span>${t.label}</button>`).join('')}</nav>`;
+}
+
+function homeHTML(h) {
+  const pct = h.daily_target > 0 ? Math.round(h.total_sales / h.daily_target * 100) : 0;
+  const chip = h.ahead == null ? '<span class="chip">Building your usual pace…</span>'
+    : Math.abs(h.ahead) < Math.max(20, .03 * h.typical_now) ? '<span class="chip">On pace</span>'
+    : `<span class="chip ${h.ahead >= 0 ? 'up' : 'dn'}">${h.ahead >= 0 ? '▲' : '▼'} ${inr0(Math.abs(h.ahead))} ${h.ahead >= 0 ? 'ahead of' : 'behind'} a usual ${esc(h.weekday)}</span>`;
+  const att = h.alerts.length ? h.alerts.map(a => a.type === 'missed_photo'
+      ? `<div class="att bad">🔴 <span><b>${esc(a.worker)}</b>: no shop photo for ${a.minutes_ago} min</span></div>`
+      : `<div class="att ${a.status === 'outside' ? 'bad' : 'warn'}">${a.status === 'outside' ? '🔴' : '⚠️'} <span><b>${esc(a.worker)}</b>: photo ${a.status === 'outside' ? 'taken outside the shop' : 'near the shop, please check'}${a.distance_m != null ? ' (' + a.distance_m + ' m)' : ''}</span></div>`).join('')
+    : (h.on_shift.length ? '<div class="ok-strip">✅ All good. Photos on time, nothing flagged.</div>' : '<div class="neutral-strip">Nobody is on shift right now.</div>');
+  const kpi = (l, v, s) => `<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const avg = h.orders ? h.total_sales / h.orders : 0, upiPct = h.total_sales ? Math.round(h.upi_sales / h.total_sales * 100) : 0;
+  const team = h.workers.length ? h.workers.map(w => {
+    const sub = w.status === 'off' ? 'Off shift' : w.status === 'late' ? `Photo overdue (${w.minutes_since_photo} min)` : w.status === 'outside' ? 'Last photo was outside the shop'
+      : w.status === 'watch' ? 'Photo due soon' : `On shift · ${w.hours} h`;
+    return `<div class="wcard ${w.status}"><div class="av">${esc(initials(w.name))}</div>
+      <div class="wm"><b>${esc(w.name)}</b><span class="mini">${sub}</span>${w.last_photo ? `<span class="mini">last photo ${ago(w.last_photo.taken_at)}</span>` : ''}</div>
+      <div class="wn">${inr0(w.sales)}<span class="mini">${w.qty} items</span></div>
+      ${w.last_photo ? `<img class="wph" data-pid="${w.last_photo.id}" alt="Latest photo by ${esc(w.name)}">` : ''}</div>`;
+  }).join('') : '<p class="sub">No workers yet. Add them in Settings.</p>';
+  const feed = h.last5_sales.length ? h.last5_sales.map(s => `<div class="feed-item"><span><b>${esc(s.item)}${s.qty > 1 ? ' ×' + s.qty : ''}</b> <span class="mini">${esc(s.worker)} · ${ago(s.sold_at)}</span></span>
+      <span>${inr(s.amount)} <span class="badge">${esc(s.payment_mode)}</span></span></div>`).join('') : '<p class="sub">No sales yet today.</p>';
+  return `
+    ${ownerTools()}<div class="dashboard"><section class="card hero">
+      <div class="hero-top"><div><div class="lbl">Today's sales</div>
+        <div class="hero-num"><span class="cu" data-k="sales" data-to="${h.total_sales}">${inr0(h.total_sales)}</span></div>${chip}</div>${ring(pct)}</div>
+      <div class="pace">${paceChart(h)}</div>
+      <div class="legend-row"><span><i class="lg"></i>Today</span><span><i class="lg usual"></i>Usual ${esc(h.weekday)}</span></div>
+      <p class="story">${esc(h.headline)}</p>
+    </section>
+
+    <div class="kpis">
+      ${kpi('Profit today (est.)', `<span class="${h.profit_today < 0 ? 'neg' : 'pos'}">${inr0(h.profit_today)}</span>`, `after ${inr0(h.total_expenses)} expenses and ${inr0(h.salary_today)} salaries`)}
+      ${kpi('Cash sales', inr0(h.cash_sales), 'Before drawer payouts')}
+      ${kpi('Items sold', h.total_qty, `${h.orders} sale lines · avg ${inr0(avg)}`)}
+      ${kpi('UPI share', upiPct + '%', `UPI ${inr0(h.upi_sales)} · cash ${inr0(h.cash_sales)}`)}
+    </div>
+    </div><section class="card"><div class="between"><h2>Shift checks</h2><button class="quiet" data-tab="team">View team</button></div>${att}</section>
+    <section class="card"><h2>Your team</h2>${team}</section>
+    <section class="card"><h2>Live sales</h2>${feed}${h.best_seller ? `<p class="mini" style="margin-top:10px">🏆 Best seller today: <b>${esc(h.best_seller)}</b> · target ${inr0(h.daily_target)}</p>` : ''}</section>`;
+}
+
+const BUILD = {
+  home: async get => {const data=await get('/analytics/home');return {html:homeHTML(data),stats:data};},
+  counter: async get => {const menu=await get('/menu');return {html:counterHTML(menu,true),menu};},
+  async sales(get) {
+    const ov = await get('/analytics/overview?days=1'), t = ov.totals;
+    const hourChart = ov.by_hour.length ? bars(ov.by_hour.map(h => ({k: h.hour, v: h.qty, top: h.qty, l: h.label})), ov.by_hour.reduce((a, b) => b.qty > a.qty ? b : a).hour) : '<p class="sub">No sales yet today.</p>';
+    const rows = ov.by_item.map(i => `<tr><td>${esc(i.item)}</td><td class="r">${i.qty}</td><td class="r">${inr(i.amount)}</td></tr>`).join('');
+    return `<section class="card"><div class="grid2"><div><div class="lbl">Total today</div><div class="big">${inr(t.sales)}</div></div>
+      <div><div class="lbl">Items sold</div><div class="big">${t.qty}</div></div></div><p class="sub">Cash ${inr(ov.payments.cash)} · UPI ${inr(ov.payments.upi)}</p></section>
+      <section class="card"><h2>Busy hours today</h2>${hourChart}</section>
+      <section class="card"><h2>Sales by item today</h2>${rows ? `<table><tr><th>Item</th><th class="r">Sold</th><th class="r">Amount</th></tr>${rows}</table>` : '<p class="sub">No sales yet.</p>'}</section>`;
+  },
+  async team(get) {
+    const [comp, photos, sal] = await Promise.all([get('/photos/compliance'), get('/photos?limit=18'), get('/salary/today')]);
+    const checks = comp.map(c => `<tr><td>${esc(c.worker)}<div class="mini">${c.last_photo_at ? 'Last photo ' + fmtT(c.last_photo_at) : 'No photo today'}</div></td>
+      <td class="r">${c.hours}</td><td class="r">${c.verified}/${c.expected}${c.failed ? `<div class="mini bad-t">${c.failed} failed</div>` : ''}</td><td class="r ${c.missed ? 'bad-t' : ''}">${c.missed}</td></tr>`).join('');
+    const workers = sal.workers.map(w => `<tr><td><span class="dot ${w.on_shift ? 'on' : ''}"></span>${esc(w.worker)}</td><td class="r">${w.hours}h</td><td class="r">${inr(w.rate)}/h</td><td class="r">${inr(w.earned)}</td></tr>`).join('');
+    const gal = photos.map(p => { const bad = p.verified === false, ok = p.verified === true;
+      return `<figure class="ph"><img data-pid="${p.id}" alt="Photo by ${esc(p.worker)}"><figcaption><b>${esc(p.worker)}</b> ${fmtT(p.taken_at)}<br>
+      <span class="badge ${ok ? 'ok' : bad ? 'bad' : ''}">${ok ? '✅ At shop' : bad ? (p.distance_m != null ? p.distance_m + 'm away' : 'No location') : '–'}</span>
+      <span class="mini"> ${p.kind === 'clockin' ? 'clock-in' : 'hourly'}</span></figcaption></figure>`; }).join('');
+    return `<section class="card"><h2>Today's hours & pay</h2>${workers ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Earned</th></tr>${workers}</table>
+      <p class="mini" style="margin-top:8px">Total payout: ${inr(sal.total_payout)}</p>` : '<p class="sub">No workers yet.</p>'}</section>
+      <section class="card"><h2>Photo compliance today</h2>${checks ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Verified</th><th class="r">Missed</th></tr>${checks}</table>
+      <p class="mini" style="margin-top:8px">One photo expected at clock-in and every hour.</p>` : '<p class="sub">No workers yet.</p>'}</section>
+      <section class="card"><h2>Latest photos</h2>${gal ? `<div class="thumbs">${gal}</div>` : '<p class="sub">No photos yet.</p>'}</section>`;
+  },
+  async analysis(get) {
+    const ov = await get('/analytics/overview?days=' + st.days), t = ov.totals, ch = ov.change;
+    const kpi = (l, v, x) => `<div><div class="lbl">${l}</div><div class="big" style="font-size:24px">${v}${x || ''}</div></div>`;
+    const hourChart = ov.by_hour.length ? bars(ov.by_hour.map(h => ({k: h.hour, v: h.qty, top: h.qty, l: h.label})), ov.by_hour.reduce((a, b) => b.qty > a.qty ? b : a).hour) : '<p class="sub">No sales in this period.</p>';
+    const daily = ov.days > 1 ? `<section class="card"><h2>Sales per day</h2>${bars(ov.daily.map(d => ({k: d.date, v: d.sales, top: kfmt(d.sales), l: d.date.slice(8)})), ov.best_day && ov.best_day.date)}
+      ${ov.best_day ? `<p class="sub">Best: ${ov.best_day.date} (${inr(ov.best_day.sales)})${ov.worst_day ? `, slowest: ${ov.worst_day.date} (${inr(ov.worst_day.sales)})` : ''}</p>` : ''}</section>` : '';
+    const week = ov.days >= 7 && ov.by_weekday.length > 1 ? `<section class="card"><h2>Average by weekday</h2>${bars(ov.by_weekday.map(w => ({k: w.day, v: w.avg_sales, top: kfmt(w.avg_sales), l: w.day})), ov.by_weekday.reduce((a, b) => b.avg_sales > a.avg_sales ? b : a).day)}</section>` : '';
+    const items = ov.by_item.map(i => `<tr><td>${esc(i.item)}</td><td class="r">${i.qty}</td><td class="r">${inr(i.amount)}</td></tr>`).join('');
+    const team = ov.by_worker.map(w => `<tr><td>${esc(w.worker)}</td><td class="r">${w.hours}</td><td class="r">${inr(w.amount)}</td><td class="r">${w.sales_per_hour == null ? '-' : inr(w.sales_per_hour)}</td></tr>`).join('');
+    const tab = n => `<button data-days="${n}" class="${st.days === n ? 'on' : ''}">${n === 1 ? 'Today' : n + ' days'}</button>`;
+    return `<div class="seg3">${tab(1)}${tab(7)}${tab(30)}</div><button class="quiet" data-ui="download">Download daily totals · CSV</button>
+      <section class="card"><div class="grid2">${kpi('Sales', inr(t.sales), dl(ch.sales))}${kpi('Profit', inr(t.profit), dl(ch.profit))}${kpi('Items sold', t.qty, dl(ch.qty))}${kpi('Expenses + salaries', inr(t.expenses + t.salary))}</div>
+      <p class="sub">Cash ${inr(ov.payments.cash)}, UPI ${inr(ov.payments.upi)}. Salaries ${inr(t.salary)}, expenses ${inr(t.expenses)}.</p></section>
+      <section class="card"><h2>What the numbers say</h2><ul class="tips">${ov.insights.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>
+      ${daily}<section class="card"><h2>Busy hours</h2>${hourChart}</section>${week}
+      <section class="card"><h2>Sales by item</h2>${items ? `<table><tr><th>Item</th><th class="r">Sold</th><th class="r">Amount</th></tr>${items}</table>` : '<p class="sub">Nothing sold yet.</p>'}</section>
+      <section class="card"><h2>Team performance</h2>${team ? `<table><tr><th>Worker</th><th class="r">Hours</th><th class="r">Sales</th><th class="r">Per hour</th></tr>${team}</table>` : '<p class="sub">No data yet.</p>'}</section>`;
+  },
+  async settings(get) {
+    const [menu, workers, shopS, targetS, exps] = await Promise.all([get('/menu'), get('/workers'), get('/settings/shop'), get('/settings/target'), get('/expenses?days=30')]);
+    const menuRows = menu.map(m => `<tr><td>${esc(m.name)}</td><td class="r">${inr(m.price)}</td><td class="r"><button class="btn sm" data-toggle-menu="${m.id}" data-active="${m.active}">${m.active ? 'Hide' : 'Show'}</button></td></tr>`).join('');
+    const workerRows = workers.map(w => `<tr><td>${esc(w.name)}<div class="mini">@${esc(w.username)}</div></td><td class="r">${inr(w.hourly_rate)}/h</td><td class="r">
+      <button class="btn sm" data-edit-worker="${w.id}">Edit</button> <button class="btn sm" data-toggle-worker="${w.id}" data-active="${w.active}">${w.active ? 'Deactivate' : 'Activate'}</button></td></tr>
+      <tr id="worker-editor-${w.id}" hidden><td colspan="3"><form class="worker-editor" data-form="worker-update" data-worker-id="${w.id}">
+        <label>Name<input name="name" value="${esc(w.name)}" required minlength="2"></label>
+        <label>Username<input name="username" value="${esc(w.username)}" required autocapitalize="none" autocomplete="off"></label>
+        <label>Hourly rate (₹)<input name="rate" type="number" value="${w.hourly_rate}" min="0" step="any" required></label>
+        <label>New password (optional)<input name="new_password" type="password" minlength="4" autocomplete="new-password"></label>
+        <button class="btn worker-save" type="submit">Save worker</button></form></td></tr>`).join('');
+    const expRows = exps.slice(0, 10).map(e => `<tr><td>${esc(e.category)}<div class="mini">${esc(e.note || '')}</div></td><td class="r">${inr(e.amount)}</td></tr>`).join('');
+    return `${installHint()}
+      <section class="card"><h2>Shop location</h2><p class="sub">${shopS.configured ? `Set. Workers must be within ${shopS.radius_m} m.` : 'Not set. Photos are saved but not checked.'}</p>
+        <form data-form="shop"><input name="radius" type="number" min="20" max="2000" value="${shopS.configured ? shopS.radius_m : 150}" aria-label="Radius in metres" placeholder="Radius (metres)">
+        <button class="btn" type="submit">Set shop to my current location</button></form><p class="mini">Stand inside the shop when you tap this.</p></section>
+      <section class="card"><h2>Daily target</h2><form data-form="target"><input name="amount" type="number" min="100" step="100" value="${targetS.daily_target}" placeholder="Daily sales target (₹)">
+        <button class="btn" type="submit">Save target</button></form></section>
+      <section class="card"><h2>Menu</h2>${menuRows ? `<table><tr><th>Item</th><th class="r">Price</th><th></th></tr>${menuRows}</table>` : '<p class="sub">No items yet.</p>'}
+        <form data-form="menu" style="margin-top:14px"><input name="name" placeholder="Item name" required><input name="price" type="number" min="0.5" step="any" placeholder="Price (₹)" required><button class="btn" type="submit">Add item</button></form></section>
+      <section class="card"><h2>Workers</h2>${workerRows ? `<table><tr><th>Name</th><th class="r">Rate</th><th></th></tr>${workerRows}</table>` : '<p class="sub">No workers yet.</p>'}
+        <form data-form="worker" style="margin-top:14px"><input name="name" placeholder="Name" required><input name="username" placeholder="Username" autocapitalize="none" required><input name="password" type="password" placeholder="Password" required>
+        <input name="rate" type="number" min="0" step="any" placeholder="Hourly rate (₹)" required><button class="btn" type="submit">Add worker</button></form></section>
+      <section class="card"><h2>Expenses</h2>${expRows ? `<table>${expRows}</table>` : '<p class="sub">No expenses yet.</p>'}
+        <form data-form="expense" style="margin-top:14px"><input name="category" list="cats" placeholder="Category (Milk, Gas, Rent…)" required>
+        <datalist id="cats"><option>Milk</option><option>Tea powder</option><option>Sugar</option><option>Gas</option><option>Snacks</option><option>Rent</option><option>Repairs</option><option>Other</option></datalist>
+        <input name="amount" type="number" min="1" step="any" placeholder="Amount (₹)" required><input name="note" placeholder="Note (optional)"><button class="btn" type="submit">Add expense</button></form></section>`;
+  }
+};
+
+function hydrate(el) {
+  el.querySelectorAll('img[data-pid]').forEach(im => apiBlobUrl(im.dataset.pid).then(u => { im.src = u; }).catch(() => {}));
+  el.querySelectorAll('.cu').forEach(c => {            // numbers count up to their new value
+    const to = +c.dataset.to, from = st.counts[c.dataset.k] || 0;
+    st.counts[c.dataset.k] = to;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) return;
+    const t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3); c.textContent = inr0(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+const skeleton = () => '<div class="sk tall"></div><div class="sk sm"></div><div class="sk"></div><div class="sk"></div>';
+
+async function loadTab(tab, opt = {}) {
+  st.tab = tab;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const el = document.getElementById('tab-content');
+  if (!el) return;
+  const seq = ++loadSeq;
+  const paint = result => {
+    const html=typeof result==='string'?result:result.html;
+    if (seq !== loadSeq || (el.dataset.h === html && el.dataset.tab === tab)) return;
+    const y = window.scrollY;
+    el.innerHTML = html; el.dataset.h = html; el.dataset.tab = tab;
+    if(result.stats)ownerStats=result.stats;
+    if(result.menu)mountCounter(result.menu,true);
+    hydrate(el);
+    window.scrollTo(0, opt.tabSwitch ? 0 : y);
+  };
+  let painted = false;
+  if (!opt.fresh) { try { paint(await BUILD[tab](cacheOnly)); painted = true; } catch {} }
+  if (!painted && !opt.quiet) { el.innerHTML = skeleton(); el.dataset.h = ''; }
+  try { paint(await BUILD[tab](api)); }
+  catch (x) { if(seq!==loadSeq)return; if (!painted&&!opt.quiet) el.innerHTML = `<div class="card"><p class="sub neg">${esc(x.message)}</p></div>`; else if (!opt.quiet) toast(x.message, true); }
+}
+
+function renderOwner(opt = {}) {
+  document.body.classList.add('has-nav');
+  if (!document.getElementById('tab-content')) { app.innerHTML = bar() + ownerNav() + '<main id="tab-content"></main>'; delete app.dataset.h; }
+  return loadTab(st.tab, opt);
+}
+
+const render = (opt = {}) => (st.role === 'owner' ? renderOwner(opt) : renderWorker(opt)).catch(x => toast(x.message, true));
+
+function start() {
+  if (!st.token) return showLogin();
+  app.innerHTML = ''; delete app.dataset.h;
+  render();
+  clearInterval(timer);
+  timer = setInterval(() => { if (document.hidden || busy || document.querySelector('dialog[open]') || st.tab==='settings' || (document.activeElement && document.activeElement.tagName === 'INPUT')) return; render({fresh: true, quiet: true}); }, 30000);
+  syncOffline();
+}
+
+// ---------- events ----------
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('input.entry-qty')) e.preventDefault();
+});
+
+app.addEventListener('click', async e => {
+  const im = e.target.closest('img[data-pid]');
+  if (im && im.src) return showImg(im.src);
+  const b = e.target.closest('button');
+  if (!b) return;
+  if(b.dataset.ui==='download'){
+    if(busy)return;
+    busy=true;
+    try{await downloadReport();}catch(x){toast(x.message,true);}finally{busy=false;}
+    return;
+  }
+  if(b.dataset.ui||['add','minus','remove','pin','cash'].some(k=>k in b.dataset)){
+    if(busy)return;
+    try {
+      switch(b.dataset.ui){
+        case 'stock':return stockBox();
+        case 'drawer':return cashBox();
+        case 'routine':return dailyTasks();
+        case 'expense':return quickExpense();
+        case 'queue':return queueBox();
+        case 'refresh':return render({fresh:true});
+        default:return orderTap(b);
+      }
+    } catch {toast('Could not save on this device. Check storage and try again.',true);}
+    return;
+  }
+  if (b.dataset.editWorker) {
+    const editor = document.getElementById('worker-editor-' + b.dataset.editWorker);
+    if (editor) editor.hidden = !editor.hidden;
+    return;
+  }
+  if (busy) return;
+  busy = true;
+  try {
+    if (b.dataset.tab) { await loadTab(b.dataset.tab, {tabSwitch: true}); return; }
+    if (b.dataset.days) { st.days = +b.dataset.days; await loadTab('analysis'); return; }
+
+    if (b.dataset.toggleMenu) { await api(`/menu/${b.dataset.toggleMenu}`, {method: 'PATCH', json: {active: b.dataset.active !== 'true'}}); toast('Menu item updated'); return loadTab('settings', {fresh: true}); }
+    if (b.dataset.toggleWorker) { await api(`/workers/${b.dataset.toggleWorker}`, {method: 'PATCH', json: {active: b.dataset.active !== 'true'}}); toast('Worker updated'); return loadTab('settings', {fresh: true}); }
+    const a = b.dataset.act;
+    if(a==='lens'){st.front=!st.front;b.textContent=st.front?'Front camera':'Back camera';return;}
+    if (a === 'logout') return logout();
+    if (a === 'install') { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render({quiet: true}); } return; }
+    if (a === 'in') {
+      const p = await submitPhoto('clockin');
+      if (p.status === 'outside' || p.verified === false) throw new Error(p.reason || 'Outside shop. Cannot clock in');
+      await api('/clock-in', {method: 'POST'});
+      toast(p.status==='no_shop'?'Clocked in. Shop pin not configured.':p.status === 'unsure' ? 'Clocked in. Photo near shop (flagged for review).' : 'Clocked in. Photo verified ✅');
+    }
+    if (a === 'photo') {
+      const p = await submitPhoto('hourly');
+      if (p.status === 'outside' || p.verified === false) throw new Error(p.reason || 'Outside shop');
+      toast(p.status==='no_shop'?'Photo saved without shop verification.':p.status === 'unsure' ? 'Photo saved. Near shop (flagged for owner review).' : 'Photo verified at shop ✅');
+    }
+    if (a === 'out') {
+      if(held||hasItems())throw Error('Finish or clear your current and held tickets before clocking out.');
+      if(!confirm('End your shift now?'))return;
+      await syncOffline();
+      if(syncing||qLoad().length)throw Error('Check pending sales before clocking out.');
+      recent=null; const r = await api('/clock-out', {method: 'POST'}); toast('Clocked out: ' + r.hours + ' h, ' + inr(r.earned)); }
+    if (a === 'undo') await undoSale();
+    if (a && a !== 'undo') render({fresh: true});
+  } catch (x) { toast(x.message, true); } finally { busy = false; }
+});
+
+app.addEventListener('submit', async e => {
+  const f = e.target;
+  if (!f.dataset.form) return;
+  e.preventDefault();
+  if(busy)return;
+  busy = true;
+  const v = Object.fromEntries(new FormData(f));
+  try {
+
+    if (f.dataset.form === 'worker') { await api('/workers', {method: 'POST', json: {name: v.name, username: v.username, password: v.password, hourly_rate: +v.rate}}); toast('Worker added'); }
+    if (f.dataset.form === 'worker-update') {
+      const patch = {name: String(v.name).trim(), username: String(v.username).trim(), hourly_rate: Number(v.rate)};
+      if (v.new_password) patch.new_password = v.new_password;
+      await api(`/workers/${f.dataset.workerId}`, {method: 'PATCH', json: patch});
+      toast('Worker updated');
+    }
+    if (f.dataset.form === 'menu') { await api('/menu', {method: 'POST', json: {name: v.name, price: +v.price}}); toast('Item added'); }
+    if (f.dataset.form === 'expense') { await api('/expenses', {method: 'POST', json: {category: v.category, amount: +v.amount, note: v.note || null}}); toast('Expense added'); }
+    if (f.dataset.form === 'shop') {
+      const pos = await getPos();
+      await api('/settings/shop', {method: 'PUT', json: {lat: pos.lat, lng: pos.lng, radius_m: +v.radius}});
+      toast('Shop location saved (GPS accuracy ±' + Math.round(pos.acc) + ' m)');
+    }
+    if (f.dataset.form === 'target') { await api('/settings/target', {method: 'PUT', json: {amount: +v.amount}}); toast('Daily target saved'); }
+    f.reset();
+    loadTab(st.tab, {fresh: true});
+  } catch (x) { toast(x.message, true); } finally { busy = false; }
+});
+
+// ---------- connection, install, service worker ----------
+window.addEventListener('beforeunload',e=>{if(held||hasItems()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('online', () => { setOffline(false); syncOffline(); if (st.token) render({fresh: true, quiet: true}); });
+window.addEventListener('offline', () => setOffline(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st.token) { syncOffline(); render({fresh: true, quiet: true}); } });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (st.token && !busy) render({quiet:true}); });
+
+start();
+}
+</script>
+</body>
+</html>

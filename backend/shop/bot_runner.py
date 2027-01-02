@@ -120,6 +120,12 @@ def run_tick(now: datetime | None = None) -> dict:
     with SessionLocal() as db:
         alerts = _missed_photo_check(db, now)
         summary = _daily_summary(db, now) if now.hour >= _SUMMARY_HOUR_IST else False
+        try:
+            import owner_reminders
+            owner_reminders.run(db, now)
+        except Exception:
+            db.rollback()
+            logger.warning("Owner reminder check failed")
     return {"missed_alerts": alerts, "summary_sent": summary}
 
 

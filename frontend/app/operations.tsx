@@ -1,3 +1,4 @@
+import { ShiftList, Counter } from '@/components/ShiftTools';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -11,7 +12,7 @@ import { useHomeData, useTeamData, useExpensesData } from '@/hooks/useShopData';
 import { inr } from '@/lib/shop';
 import { todayIST, emptyBook, decimal, moveStock, totals, cashExpected, type Book, type Report } from '@/lib/operations';
 
-const sections = ['Profit', 'Attendance', 'Stock', 'Cash', 'Bills'];
+const sections = ['Profit', 'Attendance', 'Stock', 'Cash', 'Bills', 'Today'];
 const money = (n: number) => inr(n, true);
 
 function Tabs({ labels, value, change }: { labels: string[]; value: number; change: (i:number)=>void }) {
@@ -56,7 +57,7 @@ function Workspace({ scope, initial }: { scope: string; initial: number }) {
     </View>
     <ScrollView key={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 84, gap: 14 }}>
       <Pill label={(s.mode === 'demo' ? 'DEMO  /  ' : 'OWNER  /  ') + todayIST() + ' IST'} tone="primary" />
-      {page < 2 ? <Reports attendance={page === 1} /> : page === 4 ? <Bills /> : <Ledger scope={scope} stock={page === 2} />}
+      {page === 5 ? <ShiftList scope={scope} visit={label=>setPage(sections.indexOf(label))}/> : page < 2 ? <Reports attendance={page === 1} /> : page === 4 ? <Bills /> : <Ledger scope={scope} stock={page === 2} />}
       <Button variant="soft" icon="map-pin" label="Photo history & map" onPress={() => go('/photos')} />
     </ScrollView>
   </View>;
@@ -181,6 +182,8 @@ function Stock({book,save}: {book:Book;save:Save}) {
   const [qty,setQty] = useState('');
   const [name,setName] = useState('');
   const [unit,setUnit] = useState('');
+  const [shopping,showShopping] = useState(false);
+  const restock = book.items.filter(it=>it.qty<=it.low);
   const item = book.items[index];
   const [low,setLow] = useState(String(item.low));
   const {notify} = useFeedback();
@@ -200,6 +203,11 @@ function Stock({book,save}: {book:Book;save:Save}) {
   };
   return <>
     <Note>Start with your opening quantities. Record deliveries and usage manually. Tap an item to adjust it.</Note>
+    <Button label={shopping?'Hide shopping list':'Shopping list · '+restock.length} variant="soft" icon="shopping-cart" onPress={()=>showShopping(!shopping)}/>
+    {shopping && <Card style={{gap:8}}>
+      <Note>Low stock · Select to copy. Quantities shown are what remains.</Note>
+      <Text selectable style={{fontFamily:F.s,lineHeight:24}}>{restock.map(it=>it.name+' · '+it.qty+' '+it.unit+' left').join('\n') || 'All items above alert levels.'}</Text>
+    </Card>}
     {book.items.map((it,i) => <Tap key={it.name} onPress={()=>{choose(i); setLow(String(it.low)); setQty('');}}>
       <Card style={{gap:8, borderWidth: index===i ? 2 : 1, borderColor:index===i ? '#B77B24' : '#E4DCCE'}}>
         <Line label={it.name} value={it.qty+' '+it.unit}/>
@@ -251,6 +259,7 @@ function Cash({book,save}: {book:Book;save:Save}) {
       <Field label="Opening float (₹)" keyboardType="decimal-pad" value={opening} onChangeText={start}/>
       <Field label="Paid from drawer (₹)" keyboardType="decimal-pad" value={paid} onChangeText={spend}/>
       <Line label="Expected" value={Number.isFinite(expected)?money(expected):'—'}/>
+      <Counter apply={count}/>
       <Field label="Counted cash (₹)" keyboardType="decimal-pad" value={actual} onChangeText={count}/>
       <Pill label={valid ? diff===0 ? 'Balanced' : (diff<0?'Short ':'Over ')+money(Math.abs(diff)) : 'Enter amounts to compare'} tone={!valid?'neutral':diff===0?'success':'warning'}/>
       <Field label="Closing note" value={note} maxLength={120} onChangeText={setNote}/>

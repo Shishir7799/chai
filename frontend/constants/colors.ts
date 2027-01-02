@@ -1,41 +1,41 @@
 /**
- * "Tin-sign" palette: railway-station indigo ink on warm newsprint paper,
+ * "Tin-sign" palette: deep tea green on warm newsprint paper,
  * with a marigold flash for anything that means money or action.
  */
 const colors = {
   light: {
-    text: '#1B1A3D',
-    tint: '#26287A',
+    text: '#142E2B',
+    tint: '#10463E',
 
-    background: '#F7F5EF',
-    foreground: '#1B1A3D',
+    background: '#F4F4ED',
+    foreground: '#142E2B',
 
-    card: '#FBF6EC',
-    cardForeground: '#1B1A3D',
+    card: '#FFFEFA',
+    cardForeground: '#142E2B',
 
-    primary: '#26287A',
-    primaryForeground: '#FBF6EC',
+    primary: '#10463E',
+    primaryForeground: '#FFFEFA',
 
     secondary: '#E9DFCB',
-    secondaryForeground: '#1B1A3D',
+    secondaryForeground: '#142E2B',
 
     muted: '#F0EDE6',
-    mutedForeground: '#615E72',
+    mutedForeground: '#536963',
 
-    accent: '#FFB940',
-    accentForeground: '#1B1A3D',
+    accent: '#FFC456',
+    accentForeground: '#142E2B',
 
     destructive: '#C8411B',
-    destructiveForeground: '#FBF6EC',
+    destructiveForeground: '#FFFEFA',
 
     border: '#E6DFD2',
     input: '#CFC4B0',
 
-    ink: '#191C42',
-    inkSoft: '#2C2B66',
+    ink: '#0E3832',
+    inkSoft: '#256253',
     success: '#2E7A4F',
     warning: '#A86300',
-    primarySoft: '#E5E6F8',
+    primarySoft: '#E0EFE6',
     accentSoft: '#FFEBC4',
     successSoft: '#D7EBDD',
     destructiveSoft: '#F6D9CE',
